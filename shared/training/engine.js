@@ -122,6 +122,21 @@ export function visibleSlice(bars, cursor) {
   return bars.slice(0, n)
 }
 
+/**
+ * 把鼠标在图上对应的价格夹到某根 bar 的价格区间内。
+ * 鼠标可能点到影线外侧的空白区，那里没有成交，所以超出的部分要收回 [low, high]。
+ */
+export function clampPriceToBar(bar, price) {
+  const lo = Number(bar?.low)
+  const hi = Number(bar?.high)
+  if (!(lo > 0) || !(hi > 0)) return Number(bar?.close) || 0
+  // null / undefined 不能交给 Number()：它会被折成 0，再被夹成最低价，等于凭空造了个成交价
+  if (price == null) return round2(Number(bar.close) || 0)
+  const p = Number(price)
+  if (!Number.isFinite(p) || p <= 0) return round2(Number(bar.close) || 0)
+  return round2(Math.min(hi, Math.max(lo, p)))
+}
+
 /** 结束时的成绩单 */
 export function summarizeSession({ session, bars, trades = [] }) {
   const last = bars[bars.length - 1]

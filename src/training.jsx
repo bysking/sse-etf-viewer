@@ -43,6 +43,8 @@ import {
 } from './hooks/useContextMenuAdvance.js'
 import { KeyDiagnostics } from './components/KeyDiagnostics.jsx'
 import { RatioButtons, ratioLabel } from './components/RatioButtons.jsx'
+import { ChartContextMenu } from './components/ChartContextMenu.jsx'
+import { resolveChartHit, buildTradeMenuItems, LATEST_ONLY_REASON } from './trainingMenu.js'
 
 const { Title, Text } = Typography
 
@@ -153,9 +155,15 @@ export function TrainingPage() {
   const [msgApi, msgCtx] = message.useMessage()
 
   const chartRef = useRef(null)
-  // 鼠标右键推进只在图表区域内生效，避免误触到表单/按钮
+  // 右键菜单只作用在图表容器内，菜单也不能超出这个容器
   const chartWrapRef = useRef(null)
   const chartOptionRef = useRef(null)
+  // 右键菜单：{ x, y, items, price, index, bar, title, subtitle, notice } 或 null
+  const [ctxMenu, setCtxMenu] = useState(null)
+  // 悬停中的那根 K 线（用于图表角落的「聚焦」提示条）
+  const [hoverBar, setHoverBar] = useState(null)
+  // 「查看这根 K 线」弹窗的数据
+  const [barDetail, setBarDetail] = useState(null)
   // 待推进根数（连发时累加）与「是否有请求在飞」，由 pump 串行排空
   const pendingRef = useRef(0)
   const pumpRef = useRef(false)
@@ -383,7 +391,6 @@ export function TrainingPage() {
     onStep,
     enabled: Boolean(session?.id) && !finished,
     onHoldingChange: setHolding,
-    targetRef: chartWrapRef,
     binding,
   })
 
@@ -398,14 +405,16 @@ export function TrainingPage() {
    * 下单。ratio 语义：
    *   买入 = 本次使用的现金比例（null 则用会话默认仓位）
    *   卖出 = 本次卖出的持仓比例（null 则清空全部持仓）
+   * price：右键菜单传鼠标位置的价格；不传则按当根收盘价。
    */
-  const trade = async (side, ratio = null) => {
+  const trade = async (side, ratio = null, price = null) => {
     if (!session?.id) return
     try {
       const r = await postApi(`/api/training/sessions/${session.id}/trades`, {
         user,
         side,
         ratio: ratio == null ? null : Number(ratio),
+        price: price == null ? null : Number(price),
       })
       setTrades((prev) => prev.concat([r.trade]))
       setSnapshot(r.snapshot)
@@ -494,6 +503,128 @@ export function TrainingPage() {
     }
     chartOptionRef.current = chartOption
   }, [chartOption])
+
+  /* ---------------- 鼠标聚焦 + 右键菜单 ---------------- */
+
+  // 把浏览器事件坐标折算成容器内坐标；容器边界外的点一律不算命中
+  const localPoint = useCallback((e) => {
+    const el = chartWrapRef.current
+    if (!el) return null
+    const rect = el.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
+    return { x, y }
+  }, [])
+
+  const hitAt = useCallback(
+    (point) => {
+      if (!point) return null
+      return resolveChartHit(chartRef.current, { bars, x: point.x, y: point.y })
+    },
+    [bars],
+  )
+
+  // 鼠标聚焦到某根 K 线时，用 ECharts 的 highlight 动作把它描边高亮。
+  // 只在下标变化时才 setState，避免鼠标每移动一像素就重渲染整个页面。
+  const hoverIndexRef = useRef(null)
+  const focusBar = useCallback((index) => {
+    const inst = chartRef.current
+    if (!inst) return
+    if (hoverIndexRef.current === index) return
+    if (hoverIndexRef.current != null) {
+      inst.dispatchAction({ type: 'downplay', seriesIndex: 0, dataIndex: hoverIndexRef.current })
+    }
+    if (index != null) inst.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex: index })
+    hoverIndexRef.current = index
+    setHoverBar(index == null ? null : { index })
+  }, [])
+
+  // 悬停：鼠标在哪根 K 线上，就把哪根高亮并在图表角落显示它的口径
+  const onChartMouseMove = useCallback(
+    (e) => {
+      if (ctxMenu) return
+      const hit = hitAt(localPoint(e))
+      focusBar(hit ? hit.index : null)
+    },
+    [ctxMenu, hitAt, localPoint, focusBar],
+  )
+
+  const onChartMouseLeave = useCallback(() => focusBar(null), [focusBar])
+
+  const closeCtxMenu = useCallback(() => setCtxMenu(null), [])
+
+  const openCtxMenu = useCallback(
+    (e) => {
+      if (!session?.id) return
+      e.preventDefault()
+      e.stopPropagation()
+      const point = localPoint(e)
+      const hit = hitAt(point)
+      if (!hit) {
+        // 右键点在量图区/坐标轴区时不弹菜单，也不做别的动作
+        setCtxMenu(null)
+        return
+      }
+      const bar = bars[hit.index]
+      const isLatest = hit.index === bars.length - 1
+      const items = buildTradeMenuItems({
+        bar,
+        price: hit.price,
+        isLatest,
+        finished,
+        cash: snapshot?.cash || 0,
+        units: snapshot?.units || 0,
+        positionPct: session?.positionPct,
+      })
+      setHoverBar(hit)
+      setCtxMenu({
+        x: point.x,
+        y: point.y,
+        items,
+        // 成交价用鼠标位置的价格，已夹到当根 [low, high]；命中信息一并带进菜单，点击时不再重算
+        price: hit.price,
+        index: hit.index,
+        bar,
+        title: String(bar.ts),
+        subtitle: `开 ${n2(bar.open)} 高 ${n2(bar.high)} 低 ${n2(bar.low)} 收 ${n2(bar.close)}`,
+        notice: isLatest ? '' : LATEST_ONLY_REASON,
+      })
+    },
+    [session?.id, session?.positionPct, localPoint, hitAt, bars, finished, snapshot?.cash, snapshot?.units],
+  )
+
+  const onCtxSelect = useCallback(
+    async (item) => {
+      const menu = ctxMenu
+      setCtxMenu(null)
+      if (!menu) return
+      if (item.kind === 'buy' || item.kind === 'sell') {
+        await trade(item.kind, item.ratio, menu.price)
+        return
+      }
+      if (item.kind === 'advance') {
+        doAdvance(1)
+        return
+      }
+      if (item.kind === 'detail' && menu.bar) {
+        setBarDetail({ bar: menu.bar, index: menu.index, isLatest: menu.index === bars.length - 1 })
+      }
+    },
+    [ctxMenu, bars, trade, doAdvance],
+  )
+
+  // 缩放/滚动时菜单会与指标错位，直接关掉更省事
+  useEffect(() => {
+    if (!ctxMenu) return
+    const close = () => setCtxMenu(null)
+    window.addEventListener('resize', close)
+    window.addEventListener('wheel', close, { passive: true })
+    return () => {
+      window.removeEventListener('resize', close)
+      window.removeEventListener('wheel', close)
+    }
+  }, [ctxMenu])
 
   /* ---------------- 派生展示值 ---------------- */
 
@@ -773,8 +904,34 @@ export function TrainingPage() {
                 )}
               </div>
 
-              <div ref={chartWrapRef} className="training-chart">
+              <div
+                ref={chartWrapRef}
+                className={`training-chart ${ctxMenu ? 'menu-open' : ''}`}
+                onContextMenu={openCtxMenu}
+                onMouseMove={onChartMouseMove}
+                onMouseLeave={onChartMouseLeave}
+              >
                 <EChart ref={chartRef} option={chartOption} height={520} />
+                {hoverBar && bars[hoverBar.index] && !ctxMenu && (
+                  <div className="chart-hover">
+                    <b>{String(bars[hoverBar.index].ts).slice(-11)}</b>
+                    <span>
+                      开 {n2(bars[hoverBar.index].open)} 高 {n2(bars[hoverBar.index].high)} 低{' '}
+                      {n2(bars[hoverBar.index].low)} 收 {n2(bars[hoverBar.index].close)}
+                    </span>
+                    {hoverBar.index !== bars.length - 1 ? (
+                      <span className="warn">非当根，右键不可下单</span>
+                    ) : (
+                      <span className="ok">右键下单，成交价取光标所在价格</span>
+                    )}
+                  </div>
+                )}
+                <ChartContextMenu
+                  menu={ctxMenu}
+                  onSelect={onCtxSelect}
+                  onClose={closeCtxMenu}
+                  boundaryRef={chartWrapRef}
+                />
               </div>
 
               <KeyDiagnostics open={showDiag} binding={binding} onBindingChange={changeBinding} />
@@ -783,10 +940,39 @@ export function TrainingPage() {
                 type="info"
                 showIcon
                 style={{ marginTop: 10 }}
-                message={`推进：按键盘方向键 → 或点鼠标右键（在图表上）；按一下前进一根，按住超过 ${LONG_PRESS_MS}ms 自动连发，松开即停。`}
-                description="为防止偷看未来，未推进的 K 线不会下发到浏览器；后端也不会返回游标之后的任何数据。若按键没反应，点「键盘诊断」录一个自定义推进键。"
+                message={`推进：按键盘方向键 →；按一下前进一根，按住超过 ${LONG_PRESS_MS}ms 自动连发，松开即停。下单：把鼠标移到 K 线上点右键，菜单里按「鼠标位置的价格」买入/卖出。`}
+                description="鼠标右键的成交价取光标所在的价格（超出当根最高/最低时会收回到影线端点），且只能对最后一根已推进的 K 线成交——否则会出现按历史低点买入、按当前价估值的虚增收益。为防止偷看未来，未推进的 K 线不会下发到浏览器。"
               />
             </section>
+
+            {/* 单根 K 线详情（右键菜单「查看这根 K 线」） */}
+            <Modal
+              open={Boolean(barDetail)}
+              onCancel={() => setBarDetail(null)}
+              footer={null}
+              width={420}
+              title={barDetail ? `K 线 ${barDetail.bar.ts}` : ''}
+            >
+              {barDetail && (
+                <Descriptions size="small" column={2} bordered>
+                  <Descriptions.Item label="开">{n2(barDetail.bar.open)}</Descriptions.Item>
+                  <Descriptions.Item label="收">{n2(barDetail.bar.close)}</Descriptions.Item>
+                  <Descriptions.Item label="高">{n2(barDetail.bar.high)}</Descriptions.Item>
+                  <Descriptions.Item label="低">{n2(barDetail.bar.low)}</Descriptions.Item>
+                  <Descriptions.Item label="涨跌">
+                    <span className={cls(barDetail.bar.close / (barDetail.bar.open || 1) - 1)}>
+                      {pct(barDetail.bar.close / (barDetail.bar.open || 1) - 1)}
+                    </span>
+                  </Descriptions.Item>
+                  <Descriptions.Item label="成交量">
+                    {barDetail.bar.volume == null ? '-' : `${(barDetail.bar.volume / 1e4).toFixed(1)} 万`}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="位置" span={2}>
+                    第 {barDetail.index + 1} / {bars.length} 根{barDetail.isLatest ? '（最后一根，可下单）' : '（非当根，不可下单）'}
+                  </Descriptions.Item>
+                </Descriptions>
+              )}
+            </Modal>
 
             <section className="panel" style={{ marginTop: 12 }}>
               <Title level={5} style={{ marginTop: 0 }}>

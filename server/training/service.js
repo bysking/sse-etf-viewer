@@ -4,7 +4,7 @@
 // 性能约定：推进接口只返回「新增的那几根」，不返回全量序列（5 分钟线有 12000 根）。
 import * as repo from '../store/repositories.js'
 import { getBars, timeframeOf, listTimeframes, coverageHintOf } from '../data/intraday.js'
-import { applyBuy, applySell, snapshotOf, summarizeSession } from '../../shared/training/engine.js'
+import { applyBuy, applySell, snapshotOf, summarizeSession, clampPriceToBar } from '../../shared/training/engine.js'
 
 /** 初始可见根数：给一点形态背景，否则第一根没得看 */
 export const INITIAL_VISIBLE_BARS = 30
@@ -138,22 +138,30 @@ export async function advance(sessionId, { userName, steps = 1 }) {
 }
 
 /**
- * 下单：按当前（最后一根已推进 bar）的收盘价成交。
+ * 下单：默认按最后一根已推进 bar 的收盘价成交；也可以指定 price（右键菜单取鼠标位置）。
  *
  * 比例语义：
  *   - 买入 ratio = 本次使用的「现金比例」（不传则用会话默认仓位）
  *   - 卖出 ratio = 本次卖出的「持仓比例」（不传且未给 qty 则清空全部持仓）
+ *
+ * price 只能在「最后一根已推进 bar」的价格区间内取值：
+ * 允许对更早的 bar 按历史价成交，会出现「按历史低点买入、按当前价估值」的虚增收益。
  */
-export async function placeTrade(sessionId, { userName, side, qty = null, ratio = null }) {
+export async function placeTrade(sessionId, { userName, side, qty = null, ratio = null, price = null }) {
   if (!['buy', 'sell'].includes(side)) throw fail('side 仅支持 buy / sell')
   if (ratio != null) {
     const r = Number(ratio)
     if (!Number.isFinite(r) || r <= 0 || r > 1) throw fail('比例应在 0–1 之间')
   }
+  if (price != null) {
+    const p = Number(price)
+    if (!Number.isFinite(p) || p <= 0) throw fail('成交价必须是正数')
+  }
   const { session, bars } = await loadContext(sessionId, { userName })
   if (session.cursor <= 0) throw fail('先按方向键 → 推进 K 线，才有可成交的价格')
   const last = bars[session.cursor - 1]
-  const price = Number(last.close)
+  // 指定价格时夹到当根的最高/最低之间：鼠标可以点在影线外的空白处，那里没有成交价
+  const tradePrice = price == null ? Number(last.close) : clampPriceToBar(last, price)
 
   const result =
     side === 'buy'
@@ -161,7 +169,7 @@ export async function placeTrade(sessionId, { userName, side, qty = null, ratio 
           cash: session.cash,
           units: session.units,
           avgCost: session.avgCost,
-          price,
+          price: tradePrice,
           // 本次指定的比例优先，否则用会话默认仓位
           positionPct: ratio == null ? session.positionPct : Number(ratio),
         })
@@ -169,7 +177,7 @@ export async function placeTrade(sessionId, { userName, side, qty = null, ratio 
           cash: session.cash,
           units: session.units,
           avgCost: session.avgCost,
-          price,
+          price: tradePrice,
           qty,
           positionPct: ratio == null ? null : Number(ratio),
         })

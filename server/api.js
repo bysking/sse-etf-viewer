@@ -761,6 +761,8 @@ export function apiMiddleware() {
             side: String(body.side || ''),
             qty: body.qty == null ? null : Number(body.qty),
             ratio: body.ratio == null ? null : Number(body.ratio),
+            // 右键菜单取鼠标位置的价格；不传则用当根收盘价
+            price: body.price == null ? null : Number(body.price),
           })
           return send(200, r)
         }

@@ -461,3 +461,33 @@ test('训练 API：下单比例校验', async () => {
   assert.equal(badSide.status, 400)
   assert.match(badSide.body.error, /side/)
 })
+
+test('训练 API：右键菜单传入的成交价必须是正数', async () => {
+  const neg = await call('POST', '/api/training/sessions/whatever/trades', {
+    user: 'u1',
+    side: 'buy',
+    price: -1,
+  })
+  assert.equal(neg.status, 400)
+  assert.match(neg.body.error, /成交价/)
+
+  const zero = await call('POST', '/api/training/sessions/whatever/trades', {
+    user: 'u1',
+    side: 'sell',
+    price: 0,
+  })
+  assert.equal(zero.status, 400)
+  assert.match(zero.body.error, /成交价/)
+
+  const nan = await call('POST', '/api/training/sessions/whatever/trades', {
+    user: 'u1',
+    side: 'buy',
+    price: 'abc',
+  })
+  assert.equal(nan.status, 400)
+  assert.match(nan.body.error, /成交价/)
+
+  // 合法正数先过参数校验，之后才是「会话不存在」
+  const ok = await call('POST', '/api/training/sessions/whatever/trades', { user: 'u1', side: 'buy', price: 10.5 })
+  assert.equal(ok.status, 404)
+})

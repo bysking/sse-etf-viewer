@@ -106,7 +106,7 @@ export function KeyDiagnostics({ open, binding, onBindingChange }) {
           键盘诊断
         </Tag>
         <Text type="secondary" style={{ fontSize: 12 }}>
-          默认推进键是键盘方向键 <Tag color="blue">→</Tag>（也支持鼠标右键）。
+          默认推进键是键盘方向键 <Tag color="blue">→</Tag>（鼠标右键已改为图表的买卖菜单）。
           按一下要用的键，看下表「识别」列
         </Text>
         <Button

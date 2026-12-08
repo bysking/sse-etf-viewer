@@ -1,12 +1,12 @@
-// 「右键推进」：按下立即前进一根，按住超过 LONG_PRESS_MS 转为连发，松开即停。
+// 「推进」：按下立即前进一根，按住超过 LONG_PRESS_MS 转为连发，松开即停。
 //
 // 为什么不依赖 keyup 才前进（实测踩坑）：
 //   之前的设计是「keyup 时前进一根」，但部分 Windows 键盘/驱动在菜单键上不发送 keyup，
 //   于是单击完全没反应。改成「keydown 立即前进一根」后，单击只依赖 keydown，稳得多。
 //
-// 触发源：
-//   - 鼠标右键在训练图表区域按下（mousedown button===2）
-//   - 键盘菜单键：key/code 为 ContextMenu / Apps，或 keyCode 93
+// 触发源（只有键盘；鼠标右键让给图表右键菜单「买入/卖出」）：
+//   - 键盘方向键 →（默认推进键，也是用户口语里的「右键」）
+//   - 菜单键：key/code 为 ContextMenu / Apps，或 keyCode 93
 //   - 自定义键位：用户在页面上录制一次，存 localStorage，之后按那个键也能推进
 //
 // 自定义键位是最后一道保险：不同键盘上报字段差异极大（实测有 key='ContextMenu' 但 keyCode=0，
@@ -75,10 +75,10 @@ export function matchesBinding(e, binding) {
  * @param {() => void} p.onStep 前进一根
  * @param {boolean} p.enabled 是否启用
  * @param {(holding:boolean)=>void} [p.onHoldingChange] 长按状态变化，用于 UI 提示
- * @param {React.RefObject<HTMLElement>} [p.targetRef] 限定鼠标右键生效区域
  * @param {object|null} [p.binding] 自定义键位
+ * @param {React.RefObject<HTMLElement>} [p.targetRef] 已废弃：鼠标右键不再触发推进，保留参数以免旧调用方报错
  */
-export function useContextMenuAdvance({ onStep, enabled, onHoldingChange, targetRef, binding }) {
+export function useContextMenuAdvance({ onStep, enabled, onHoldingChange, binding }) {
   const stepRef = useRef(onStep)
   const holdRef = useRef(onHoldingChange)
   const timerRef = useRef(null)
@@ -148,11 +148,6 @@ export function useContextMenuAdvance({ onStep, enabled, onHoldingChange, target
       return
     }
 
-    const inTarget = (node) => {
-      const el = targetRef?.current
-      if (!el) return true
-      return Boolean(node && (el === node || el.contains(node)))
-    }
     const hit = (e) => isContextMenuKey(e) || matchesBinding(e, bindingRef.current)
 
     /* ---------------- 键盘 ---------------- */
@@ -177,48 +172,20 @@ export function useContextMenuAdvance({ onStep, enabled, onHoldingChange, target
       pressEnd()
     }
 
-    /* ---------------- 鼠标 ---------------- */
-    const onMouseDown = (e) => {
-      if (e.button !== 2) return
-      if (!inTarget(e.target)) return
-      e.preventDefault()
-      pressStart('mouse')
-    }
-    const onMouseUp = (e) => {
-      if (e.button !== 2) return
-      if (sourceRef.current !== 'mouse') return
-      e.preventDefault()
-      pressEnd()
-    }
-    // 训练中拦掉系统右键菜单，避免打断节奏
-    const onContextMenu = (e) => {
-      e.preventDefault()
-    }
-    // 兜底释放：失焦 / 鼠标离开窗口 / 松开任一处
+    // 兜底释放：失焦 / 鼠标离开窗口
     const onBlur = () => release()
-    const onMouseLeave = () => {
-      if (sourceRef.current === 'mouse') release()
-    }
 
     window.addEventListener('keydown', onKeyDown, { capture: true })
     window.addEventListener('keyup', onKeyUp, { capture: true })
-    window.addEventListener('mousedown', onMouseDown, { capture: true })
-    window.addEventListener('mouseup', onMouseUp, { capture: true })
-    window.addEventListener('contextmenu', onContextMenu, { capture: true })
     window.addEventListener('blur', onBlur)
-    document.addEventListener('mouseleave', onMouseLeave)
 
     return () => {
       window.removeEventListener('keydown', onKeyDown, { capture: true })
       window.removeEventListener('keyup', onKeyUp, { capture: true })
-      window.removeEventListener('mousedown', onMouseDown, { capture: true })
-      window.removeEventListener('mouseup', onMouseUp, { capture: true })
-      window.removeEventListener('contextmenu', onContextMenu, { capture: true })
       window.removeEventListener('blur', onBlur)
-      document.removeEventListener('mouseleave', onMouseLeave)
       release()
     }
-  }, [enabled, pressStart, pressEnd, release, targetRef])
+  }, [enabled, pressStart, pressEnd, release])
 
   useEffect(() => stopTimers, [stopTimers])
 }

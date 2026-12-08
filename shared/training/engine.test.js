@@ -11,6 +11,7 @@ import {
   snapshotOf,
   visibleSlice,
   summarizeSession,
+  clampPriceToBar,
 } from './engine.js'
 
 test('qtyForBuy：按现金比例且向下取整到 100 份', () => {
@@ -116,6 +117,41 @@ test('summarizeSession：汇总收益、胜率、买入持有基准', () => {
 
 test('LOT_SIZE 是 A 股最小交易单位', () => {
   assert.equal(LOT_SIZE, 100)
+})
+
+/* ---------------- 右键菜单按光标价成交 ---------------- */
+
+test('clampPriceToBar：夹到当根的最高/最低之间', () => {
+  const bar = { low: 9.8, high: 11.2, close: 10.9 }
+  assert.equal(clampPriceToBar(bar, 12.5), 11.2, '高于最高价要收回')
+  assert.equal(clampPriceToBar(bar, 9), 9.8, '低于最低价要收回')
+  assert.equal(clampPriceToBar(bar, 10.5), 10.5, '区间内保持不变')
+  assert.equal(clampPriceToBar(bar, 11.2), 11.2, '正好在边界上')
+})
+
+test('clampPriceToBar：非法输入回退收盘价而不是 0', () => {
+  const bar = { low: 9.8, high: 11.2, close: 10.9 }
+  assert.equal(clampPriceToBar(bar, NaN), 10.9)
+  assert.equal(clampPriceToBar(bar, null), 10.9)
+  assert.equal(clampPriceToBar({ close: 10 }, 5), 10, '没有高低价时退回收盘价')
+  assert.equal(clampPriceToBar(null, 5), 0)
+})
+
+test('光标价成交：同样的比例下，成交价不同则份额与现金不同', () => {
+  // 同一笔 50% 现金买入，按收盘价 vs 按最低价，买到的份额不一样
+  const byClose = applyBuy({ cash: 100000, units: 0, avgCost: 0, price: 10, positionPct: 0.5 })
+  const byLower = applyBuy({ cash: 100000, units: 0, avgCost: 0, price: 8, positionPct: 0.5 })
+  assert.equal(byClose.qty, 5000)
+  assert.equal(byLower.qty, 6200, '价格更低能买更多手')
+  assert.ok(byLower.units > byClose.units)
+})
+
+test('光标价成交：卖出盈亏按光标价算，不是收盘价', () => {
+  const byClose = applySell({ cash: 0, units: 1000, avgCost: 10, price: 10 })
+  assert.equal(byClose.pnl, 0)
+  const byHigher = applySell({ cash: 0, units: 1000, avgCost: 10, price: 10.8, positionPct: 0.5 })
+  assert.equal(byHigher.qty, 500)
+  assert.equal(byHigher.pnl, 400, '(10.8-10)*500')
 })
 
 /* ---------------- 比例化买卖 ---------------- */

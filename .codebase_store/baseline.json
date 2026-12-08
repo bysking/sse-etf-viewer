@@ -7,9 +7,9 @@
       "mtimeMs": 1796732061994.415
     },
     ".gitignore": {
-      "sha": "f04f1f248f1acf48b1d0997aae3d8bb45725a502847273add25ea2e29b2a05ee",
-      "size": 249,
-      "mtimeMs": 1796732061996.2444
+      "sha": "156fe92c7557b9ff0de648001f2ba407545457a4e81e206908b0cc4e5ff61468",
+      "size": 337,
+      "mtimeMs": 1796737695068.5754
     },
     "README.md": {
       "sha": "092ea8b6634c12d2d20ba14193b89690723777e9f035ce1424e35e8c5230ca48",
@@ -122,14 +122,14 @@
       "mtimeMs": 1795109085873.305
     },
     "server/api.js": {
-      "sha": "35313ba96074b7847317cc7225d2be505eaaa8128339f98cc22eb56f1f0bfda2",
-      "size": 42388,
-      "mtimeMs": 1795352139822.9475
+      "sha": "25860c3881d018e529cab2584c0bd320c2d53cee3c9a2a2400076b47724811a9",
+      "size": 42537,
+      "mtimeMs": 1796736381060.9556
     },
     "server/api.test.js": {
-      "sha": "8a98a62399b3ac6cf94fb91974017607ad7cce0119b24835fc1b2063e980fdb7",
-      "size": 16380,
-      "mtimeMs": 1795352666417.2349
+      "sha": "ace55776acce82bc0fc4211a457acd44f07d1da8fa725f49dc48fa6e38c10f0f",
+      "size": 17311,
+      "mtimeMs": 1796736854574.1145
     },
     "server/auth.js": {
       "sha": "060b86fbdbe4d887f7e5fa661932685da2ee644bfa961c9d2a99b3ac80fb00f9",
@@ -347,9 +347,9 @@
       "mtimeMs": 1795352666423.2346
     },
     "server/training/service.js": {
-      "sha": "fefaa55899598e7b5ebc5f123e18e26824c58cfc3152a35ee62f839a681d43f0",
-      "size": 9076,
-      "mtimeMs": 1795352237946.3572
+      "sha": "40bdbd3a3cfb40127aa72431223ceb23cd72bf8a9bebaf8b9720ecdd87edb27c",
+      "size": 9692,
+      "mtimeMs": 1796736376145.5215
     },
     "shared/indicators.js": {
       "sha": "bda3f20bf877ebcfda47d1f67258d27e6610760d8abc8f92ad1d424b8ead385a",
@@ -377,14 +377,14 @@
       "mtimeMs": 1795100355951.426
     },
     "shared/training/engine.js": {
-      "sha": "501a8bee510ddad41b032d810b0266c667c7835527cc11382a89e4b308419ee0",
-      "size": 5582,
-      "mtimeMs": 1795352121776.828
+      "sha": "da408025edf478f317d516a3f0b70a5e2bbc0f5d26cfc15ff1329efcef6adc17",
+      "size": 6279,
+      "mtimeMs": 1796736796858.144
     },
     "shared/training/engine.test.js": {
-      "sha": "1715c868d51d6540c7b85a1733438c9ef18fdb9b0f89b246db0411133c584c18",
-      "size": 9561,
-      "mtimeMs": 1795352626363.401
+      "sha": "29fb5a784a4b0ddfc9583ab8b9b1e7ec8c5afbe30dcfd5db1d526c84183eb45c",
+      "size": 11332,
+      "mtimeMs": 1796736781636.4412
     },
     "shared/wyckoff/analyzer.js": {
       "sha": "6a9763a39e2c4bc8c0ce67d4586800b7986552d1f7b03abf7c7d9da0a8076ec1",
@@ -472,9 +472,9 @@
       "mtimeMs": 1795345777699.0605
     },
     "src/components/KeyDiagnostics.jsx": {
-      "sha": "53dca189bbc113d488b47bbb8f6288fc24ae639b9a25ae1ce6bc5303b3946970",
-      "size": 6528,
-      "mtimeMs": 1795351830480.6553
+      "sha": "9028c04563959408cf418ef2374ef14e33bf469b6dfa44e58171a52847bf1668",
+      "size": 6549,
+      "mtimeMs": 1796736458420.7834
     },
     "src/components/ParamSuggestPanel.jsx": {
       "sha": "bd340df4a8237baed62e913124ac8ca7337278cab399a999aa3b41a619e0f634",
@@ -497,9 +497,9 @@
       "mtimeMs": 1795109735286.8044
     },
     "src/hooks/useContextMenuAdvance.js": {
-      "sha": "a95ed2904a66476ddc4bbd24688fe11098e6ced2d0b107730b93a6a3a20bc263",
-      "size": 8355,
-      "mtimeMs": 1795351762987.405
+      "sha": "127d9d3d07408b055c5d7cc6d9b49090e7f9dd251a412abf083651f5cdcbab51",
+      "size": 7113,
+      "mtimeMs": 1796736412747.9084
     },
     "src/hooks/useContextMenuAdvance.test.js": {
       "sha": "23970001fae824a257d81a872e638460261f104c55f343a7d2d7bf2d3375b7dd",
@@ -537,14 +537,14 @@
       "mtimeMs": 1795108456832.739
     },
     "src/style.css": {
-      "sha": "6b36edc747b75c4b6b9bca5dff7ab35794b0669c71abf511fd6d88f381ec8d41",
-      "size": 6847,
-      "mtimeMs": 1795351793177.364
+      "sha": "cefb23fccebd3c5c31400411e50c25e5ba1b840167f9cdf07c454f1f965935ea",
+      "size": 9050,
+      "mtimeMs": 1796736699629.6892
     },
     "src/training.jsx": {
-      "sha": "69d7794f8b5c2960f2f37cfa3437de3e31aaed1805381f9079d51070dcc1b074",
-      "size": 31826,
-      "mtimeMs": 1795352813715.7627
+      "sha": "53f04a53a10fe7d553b6e7492272b5f647ed1ba42e6bd8c70cc1ae763f5214a9",
+      "size": 39541,
+      "mtimeMs": 1796736942984.2493
     },
     "src/trainingChart.js": {
       "sha": "0f36114d7ec12d47ebcc9014fbbd95f436ba82a502b42ba8038a0452bd26ce3d",
@@ -570,6 +570,21 @@
       "sha": "df90afa00a0c421c1f1eba4967a95cfea4c01a3968edb32d4c6b2ccfa1395063",
       "size": 1438,
       "mtimeMs": 1795109214424.3716
+    },
+    "src/components/ChartContextMenu.jsx": {
+      "sha": "ba4ff400a6fcff14e760ac5da6b9b3462160d187402d27604e4c626fadc90abc",
+      "size": 3763,
+      "mtimeMs": 1796736559344.0361
+    },
+    "src/trainingMenu.js": {
+      "sha": "286921a3677b56ec1a0bc86df0042e90aec66be97e99b404f852fc72bf2c60db",
+      "size": 4684,
+      "mtimeMs": 1796736757323.2507
+    },
+    "src/trainingMenu.test.js": {
+      "sha": "0470cd376eedbdbb3c0201eec3481b6baca1df3da76c19c09a85bce4b47a356b",
+      "size": 5186,
+      "mtimeMs": 1796736741600.6584
     }
   },
   "entries": {
@@ -623,7 +638,7 @@
     "server/paper/service.test.js": "cb6cca64d973cc80073bccbbad20b0f51820614692dd6ca3d6ffec596b7a440d",
     "server/prod.js": "bdd0547f380fc751e88b5b1febb999dce8eb1701ee513d9d5f5bd8b281394b2c",
     "server/sse.js": "37ae4fb06a6765ca5e3c841a2967181fcec63a87a4cfb368370933dd36962241",
-    "src/hooks/useContextMenuAdvance.js": "7003c2f6ccab0eeba29cd74c4380d51b1ca17c7ebcdedd466eb078a05391631e",
+    "src/hooks/useContextMenuAdvance.js": "2ff4214ecfe301112d90aeac55bd4ebf265e0fbbc2f9b1003e9b39c20de920ea",
     "server/store/crypto.js": "deec340b39e49c8ae10333c5f183edcf33c9d716e108a81fe5c405aff1b85dbf",
     "server/store/crypto.test.js": "42137e8495f9c787f6f8a3b4c24992026d5b411fdf944683e9761342a303d757",
     "server/store/db.js": "77ad0476f307a49ccdfaa7a6cb27ad99b64d7673f8651d3c070866751b2f3b51",
@@ -672,12 +687,15 @@
     "src/researchChart.js": "1c02d35e2803e368d8d7d3acc8f01db5e289b052af84389a995e8711807fa014",
     "src/strategies.jsx": "7e9ba8fb63d086782a42b7e1a1b9a5ed1014e723db16cc8007ca26156bbf04f8",
     "src/style.css": "b4f012a9240e182b5eaefdd50bf18cda45e776da1d1caeb242bbdf14bb1009e3",
-    "src/training.jsx": "e601d499e52336d72286cd5d18698e63957ed8b628343062901f6fa9804cffdb",
+    "src/training.jsx": "4b15dea73fe47ba954723abde496252b7876fa0e5b9b8e3be47864667063a875",
     "src/trainingChart.js": "ef161585f0c83a94492d38c59bf9bb8c7b32569f599584162c0c1f392ed5ebfc",
     "src/wyckoffGlossary.js": "9bebd6520ad79808949766120635ab8fb3b8b27510141204ade02f8b616666f8",
     "src/wyckoffParams.js": "f1cfd0f843b981610a6d655dbb70e4ebce9f66dc9be8a4d73180f03f67e8a294",
     "test-support/fixtures.js": "d1bc49cf6c3d8b141d1bd3a81fa0094a6d2d988bf50e6a1f388fc9911801b308",
-    "vite.config.js": "23dfa42cfb914a600f899c2a6a7f36fea7ce7db41aa069a69ac9ecde287bd863"
+    "vite.config.js": "23dfa42cfb914a600f899c2a6a7f36fea7ce7db41aa069a69ac9ecde287bd863",
+    "src/components/ChartContextMenu.jsx": "5062ac9dc879afbd781a8103ad53c67382c7bf7e04f6871b44e4fbcaf04d0c0d",
+    "src/trainingMenu.js": "384d90ca20cf294771230a67e93d4d35a6d5829cfa1f4bdeb0c897eb85e9e393",
+    "src/trainingMenu.test.js": "8462540eadc54e18053cf9d1b0d5e93d958d13df043fd035e6a36979caf09925"
   },
   "source": {
     "AGENTS.md": "indexed",
@@ -793,7 +811,10 @@
     "src/wyckoffGlossary.js": "indexed",
     "src/wyckoffParams.js": "indexed",
     "test-support/fixtures.js": "indexed",
-    "vite.config.js": "indexed"
+    "vite.config.js": "indexed",
+    "src/components/ChartContextMenu.jsx": "indexed",
+    "src/trainingMenu.js": "indexed",
+    "src/trainingMenu.test.js": "indexed"
   },
-  "updatedAt": "2026-12-08T13:10:05.312Z"
+  "updatedAt": "2026-12-08T13:48:44.309Z"
 }
