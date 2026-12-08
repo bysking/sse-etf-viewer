@@ -6,6 +6,41 @@ const MENU_WIDTH = 232
 const PAD = 8
 
 /**
+ * 买卖比例组：一行标题 + 一排比例按钮。
+ * 菜单项里 kind 相同（buy/sell）的连续项在这里合并成一行，避免八行平铺。
+ */
+function RatioRow({ items, groupTitle, tone, onSelect }) {
+  const allDisabled = items.every((it) => it.disabled)
+  const reason = items.find((it) => it.reason)?.reason || ''
+  return (
+    <div className={`chart-menu-ratio ${tone}`}>
+      <div className="chart-menu-ratio-head">
+        <i className="dot" />
+        {groupTitle}
+        {allDisabled && reason && <span className="why">{reason}</span>}
+      </div>
+      <div className="chart-menu-ratio-btns">
+        {items.map((it) => (
+          <button
+            type="button"
+            key={it.key}
+            className="chart-menu-ratio-btn"
+            disabled={it.disabled}
+            title={it.disabled ? it.reason : it.hint}
+            onClick={() => {
+              if (it.disabled) return
+              onSelect?.(it)
+            }}
+          >
+            {it.short}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
  * @param {object} p
  * @param {{x:number,y:number,items:Array,title:string,subtitle:string,notice:string}|null} p.menu 菜单数据，null 表示关闭
  * @param {(item)=>void} p.onSelect 点击可用菜单项
@@ -55,6 +90,21 @@ export function ChartContextMenu({ menu, onSelect, onClose, boundaryRef }) {
 
   if (!menu) return null
 
+  // 把连续的 buy/sell 项合成一组，其余项逐行渲染
+  const blocks = []
+  for (const it of menu.items) {
+    const last = blocks[blocks.length - 1]
+    if ((it.kind === 'buy' || it.kind === 'sell') && last?.kind === it.kind) {
+      last.items.push(it)
+    } else {
+      blocks.push(
+        it.kind === 'buy' || it.kind === 'sell'
+          ? { kind: it.kind, items: [it] }
+          : { kind: 'plain', item: it },
+      )
+    }
+  }
+
   return (
     <div
       ref={boxRef}
@@ -71,29 +121,35 @@ export function ChartContextMenu({ menu, onSelect, onClose, boundaryRef }) {
         <div className="t">{menu.title}</div>
         {menu.subtitle && <div className="s">{menu.subtitle}</div>}
       </div>
-      {menu.items.map((it, i) =>
-        it.key.startsWith('divider') ? (
-          // eslint-disable-next-line react/no-array-index-key
-          <div className="chart-menu-divider" key={`${it.key}-${i}`} />
+      {blocks.map((b, i) =>
+        b.kind === 'plain' ? (
+          b.item.key.startsWith('divider') ? (
+            // eslint-disable-next-line react/no-array-index-key
+            <div className="chart-menu-divider" key={`${b.item.key}-${i}`} />
+          ) : (
+            <button
+              type="button"
+              key={b.item.key}
+              className={`chart-menu-item ${b.item.kind} ${b.item.disabled ? 'disabled' : ''}`}
+              disabled={b.item.disabled}
+              title={b.item.disabled ? b.item.reason : ''}
+              onClick={() => {
+                if (b.item.disabled) return
+                onSelect?.(b.item)
+              }}
+            >
+              <span className="l">{b.item.label}</span>
+              <span className="h">{b.item.disabled ? b.item.reason : b.item.hint}</span>
+            </button>
+          )
         ) : (
-          <button
-            type="button"
-            key={it.key}
-            className={`chart-menu-item ${it.kind} ${it.disabled ? 'disabled' : ''}`}
-            disabled={it.disabled}
-            title={it.disabled ? it.reason : ''}
-            onClick={() => {
-              if (it.disabled) return
-              onSelect?.(it)
-            }}
-          >
-            <span className="l">
-              {it.kind === 'buy' && <i className="dot up" />}
-              {it.kind === 'sell' && <i className="dot down" />}
-              {it.label}
-            </span>
-            <span className="h">{it.disabled ? it.reason : it.hint}</span>
-          </button>
+          <RatioRow
+            key={`${b.kind}-${i}`}
+            items={b.items}
+            tone={b.kind}
+            groupTitle={b.kind === 'buy' ? '买入（按光标价，本次现金占比）' : '卖出（按光标价，本次持仓占比）'}
+            onSelect={onSelect}
+          />
         ),
       )}
       {menu.notice && <div className="chart-menu-foot">{menu.notice}</div>}

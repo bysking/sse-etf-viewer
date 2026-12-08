@@ -575,7 +575,6 @@ export function TrainingPage() {
         finished,
         cash: snapshot?.cash || 0,
         units: snapshot?.units || 0,
-        positionPct: session?.positionPct,
       })
       setHoverBar(hit)
       setCtxMenu({
@@ -591,7 +590,7 @@ export function TrainingPage() {
         notice: isLatest ? '' : LATEST_ONLY_REASON,
       })
     },
-    [session?.id, session?.positionPct, localPoint, hitAt, bars, finished, snapshot?.cash, snapshot?.units],
+    [session?.id, localPoint, hitAt, bars, finished, snapshot?.cash, snapshot?.units],
   )
 
   const onCtxSelect = useCallback(

@@ -5,6 +5,7 @@ import {
   buildTradeMenuItems,
   priceAdjusted,
   LATEST_ONLY_REASON,
+  QUICK_RATIOS,
 } from './trainingMenu.js'
 import { clampPriceToBar } from '../shared/training/engine.js'
 
@@ -67,7 +68,16 @@ test('resolveChartHit：raw 保留光标原始价格，price 是夹过之后的�
   assert.equal(priceAdjusted(hit.raw, hit.price), true)
 })
 
-test('buildTradeMenuItems：含买入/卖出全部/卖出 1/2/前进一根/查看', () => {
+test('QUICK_RATIOS：覆盖 1/2、1/3、1/5、全部', () => {
+  assert.deepEqual(
+    QUICK_RATIOS.map((q) => q.label),
+    ['1/2', '1/3', '1/5', '全部'],
+  )
+  const all = QUICK_RATIOS.at(-1)
+  assert.equal(all.ratio, 1, '「全部」是 100%')
+})
+
+test('buildTradeMenuItems：买入与卖出各有 1/2、1/3、1/5、全部 四档', () => {
   const items = buildTradeMenuItems({
     bar: bars[1],
     price: 10.5,
@@ -75,14 +85,63 @@ test('buildTradeMenuItems：含买入/卖出全部/卖出 1/2/前进一根/查�
     finished: false,
     cash: 50000,
     units: 1000,
-    positionPct: 0.3,
   })
-  const kinds = items.filter((i) => !i.key.startsWith('divider')).map((i) => i.kind)
-  assert.deepEqual(kinds, ['buy', 'sell', 'sell', 'advance', 'detail'])
-  // 买入提示用会话默认仓位
-  assert.match(items[0].label, /30%/)
-  // 卖出 1/2 的提示里带上约等于的份额
-  assert.match(items[2].hint, /500 份/)
+  const buys = items.filter((i) => i.kind === 'buy')
+  const sells = items.filter((i) => i.kind === 'sell')
+  assert.deepEqual(buys.map((i) => i.label), ['买入 1/2', '买入 1/3', '买入 1/5', '买入 全部'])
+  assert.deepEqual(sells.map((i) => i.label), ['卖出 1/2', '卖出 1/3', '卖出 1/5', '卖出 全部'])
+  // 每档都带对应的比例，交给后端算份额
+  assert.deepEqual(buys.map((i) => i.ratio), [0.5, 1 / 3, 1 / 5, 1])
+  assert.deepEqual(sells.map((i) => i.ratio), [0.5, 1 / 3, 1 / 5, 1])
+})
+
+test('buildTradeMenuItems：买入提示按比例算出份额，卖出提示按持仓比例算出份额', () => {
+  const items = buildTradeMenuItems({
+    bar: bars[1],
+    price: 10,
+    isLatest: true,
+    finished: false,
+    cash: 100000,
+    units: 1000,
+  })
+  // 现金 100000 @ 10 元：1/2 -> 5000 份、1/3 -> 3300 份、1/5 -> 2000 份、全部 -> 10000 份
+  assert.deepEqual(
+    items.filter((i) => i.kind === 'buy').map((i) => i.hint),
+    [
+      '1/2 现金 → 约 5000 份 @ 10.00',
+      '1/3 现金 → 约 3300 份 @ 10.00',
+      '1/5 现金 → 约 2000 份 @ 10.00',
+      '全部 现金 → 约 10000 份 @ 10.00',
+    ],
+  )
+  // 持仓 1000 份：1/2 -> 500、1/3 -> 300、1/5 -> 200、全部 -> 1000
+  assert.deepEqual(
+    items.filter((i) => i.kind === 'sell').map((i) => i.hint),
+    [
+      '1/2 持仓 → 约 500 份 @ 10.00',
+      '1/3 持仓 → 约 300 份 @ 10.00',
+      '1/5 持仓 → 约 200 份 @ 10.00',
+      '全部 持仓 → 约 1000 份 @ 10.00',
+    ],
+  )
+  // 按钮上只显示比例，避免四个按钮各带一长串
+  assert.deepEqual(
+    items.filter((i) => i.kind === 'buy').map((i) => i.short),
+    ['1/2', '1/3', '1/5', '全部'],
+  )
+})
+
+test('buildTradeMenuItems：现金不足一手时买入提示「不足 1 手」', () => {
+  const items = buildTradeMenuItems({
+    bar: bars[1],
+    price: 100,
+    isLatest: true,
+    finished: false,
+    cash: 500,
+    units: 0,
+  })
+  // 500 × 1/5 = 100 元，一手要 10000 元
+  assert.match(items.find((i) => i.key === 'buy-fifth').hint, /不足以买 1 手/)
 })
 
 test('buildTradeMenuItems：非最后一根时买入/卖出全部置灰并给出原因', () => {
@@ -129,24 +188,8 @@ test('buildTradeMenuItems：训练已结束时「前进一根」置灰', () => {
     finished: true,
     cash: 1000,
     units: 100,
-    positionPct: 0.3,
   })
   const advance = items.find((i) => i.kind === 'advance')
   assert.equal(advance.disabled, true)
   assert.match(advance.reason, /最后一根/)
-})
-
-test('buildTradeMenuItems：会话默认仓位非法时买入仍可用，但 ratio 为 null', () => {
-  const items = buildTradeMenuItems({
-    bar: bars[1],
-    price: 10.5,
-    isLatest: true,
-    finished: false,
-    cash: 1000,
-    units: 100,
-    positionPct: 0,
-  })
-  const buy = items.find((i) => i.kind === 'buy')
-  assert.equal(buy.ratio, null)
-  assert.equal(buy.disabled, false)
 })

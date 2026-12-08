@@ -537,14 +537,14 @@
       "mtimeMs": 1795108456832.739
     },
     "src/style.css": {
-      "sha": "cefb23fccebd3c5c31400411e50c25e5ba1b840167f9cdf07c454f1f965935ea",
-      "size": 9050,
-      "mtimeMs": 1796736699629.6892
+      "sha": "607c3513f6ec78197cf973f4b941d021a06b9e808b91648b9bf936bfd0b6a11e",
+      "size": 10352,
+      "mtimeMs": 1796738619856.1194
     },
     "src/training.jsx": {
-      "sha": "53f04a53a10fe7d553b6e7492272b5f647ed1ba42e6bd8c70cc1ae763f5214a9",
-      "size": 39541,
-      "mtimeMs": 1796736942984.2493
+      "sha": "cb24f9319d00407082fd82f3b020ac00b868f31fc4abe2f2ff1aeb9bb8dd24a9",
+      "size": 39476,
+      "mtimeMs": 1796738480686.9146
     },
     "src/trainingChart.js": {
       "sha": "a6b3960e57850bf2e79685e5372683843163c4564e93f3b81d3c159f0910b1f5",
@@ -572,19 +572,19 @@
       "mtimeMs": 1795109214424.3716
     },
     "src/components/ChartContextMenu.jsx": {
-      "sha": "ba4ff400a6fcff14e760ac5da6b9b3462160d187402d27604e4c626fadc90abc",
-      "size": 3763,
-      "mtimeMs": 1796736559344.0361
+      "sha": "0bf97d07627a588776c84506dc188b5dfb99d456a7fea4042b5a4ee58fb34ef5",
+      "size": 5572,
+      "mtimeMs": 1796738576523.7227
     },
     "src/trainingMenu.js": {
-      "sha": "286921a3677b56ec1a0bc86df0042e90aec66be97e99b404f852fc72bf2c60db",
-      "size": 4684,
-      "mtimeMs": 1796736757323.2507
+      "sha": "5e4b193f3b87eacf5644033544f1ab70b5b38d53bdacbcf9f422b76fb954867f",
+      "size": 5749,
+      "mtimeMs": 1796738556130.531
     },
     "src/trainingMenu.test.js": {
-      "sha": "0470cd376eedbdbb3c0201eec3481b6baca1df3da76c19c09a85bce4b47a356b",
-      "size": 5186,
-      "mtimeMs": 1796736741600.6584
+      "sha": "570e5efe3b9b89c109d556eb34cc07e10531dbf97cd20b2105ec125c4bb7f070",
+      "size": 6782,
+      "mtimeMs": 1796738660224.6863
     }
   },
   "entries": {
@@ -686,16 +686,16 @@
     "src/research.jsx": "5ce49100ecee7e6dbe097d0e1d9276530a041e684026f6a248668a440b4bd032",
     "src/researchChart.js": "1c02d35e2803e368d8d7d3acc8f01db5e289b052af84389a995e8711807fa014",
     "src/strategies.jsx": "7e9ba8fb63d086782a42b7e1a1b9a5ed1014e723db16cc8007ca26156bbf04f8",
-    "src/style.css": "b4f012a9240e182b5eaefdd50bf18cda45e776da1d1caeb242bbdf14bb1009e3",
+    "src/style.css": "d3659a8170ea24c3ed62c452a13aad03e43f07e2a108791bb999217fc7a064ba",
     "src/training.jsx": "4b15dea73fe47ba954723abde496252b7876fa0e5b9b8e3be47864667063a875",
     "src/trainingChart.js": "d9abc793a1993cac7f86481f2eb4d0ce6d236970c430bd7fe7221e728dfc1251",
     "src/wyckoffGlossary.js": "9bebd6520ad79808949766120635ab8fb3b8b27510141204ade02f8b616666f8",
     "src/wyckoffParams.js": "f1cfd0f843b981610a6d655dbb70e4ebce9f66dc9be8a4d73180f03f67e8a294",
     "test-support/fixtures.js": "d1bc49cf6c3d8b141d1bd3a81fa0094a6d2d988bf50e6a1f388fc9911801b308",
     "vite.config.js": "23dfa42cfb914a600f899c2a6a7f36fea7ce7db41aa069a69ac9ecde287bd863",
-    "src/components/ChartContextMenu.jsx": "5062ac9dc879afbd781a8103ad53c67382c7bf7e04f6871b44e4fbcaf04d0c0d",
-    "src/trainingMenu.js": "384d90ca20cf294771230a67e93d4d35a6d5829cfa1f4bdeb0c897eb85e9e393",
-    "src/trainingMenu.test.js": "8462540eadc54e18053cf9d1b0d5e93d958d13df043fd035e6a36979caf09925"
+    "src/components/ChartContextMenu.jsx": "b410d0fd9e5e00146397f87de499f530c6aa23724970973544ca218d94e5fe0d",
+    "src/trainingMenu.js": "da091650a2d92de8c4fb2003382c0488292ec0e0c86c5b0a9e2e2e966707456d",
+    "src/trainingMenu.test.js": "dae906bf5bf5aac2bd351def7b870dee2a5898f669aae2e3a241a71214697b58"
   },
   "source": {
     "AGENTS.md": "indexed",
@@ -816,5 +816,5 @@
     "src/trainingMenu.js": "indexed",
     "src/trainingMenu.test.js": "indexed"
   },
-  "updatedAt": "2026-12-08T13:56:49.068Z"
+  "updatedAt": "2026-12-08T14:09:18.231Z"
 }
