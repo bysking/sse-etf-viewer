@@ -547,9 +547,9 @@
       "mtimeMs": 1796736942984.2493
     },
     "src/trainingChart.js": {
-      "sha": "0f36114d7ec12d47ebcc9014fbbd95f436ba82a502b42ba8038a0452bd26ce3d",
-      "size": 7884,
-      "mtimeMs": 1796734349505.64
+      "sha": "a6b3960e57850bf2e79685e5372683843163c4564e93f3b81d3c159f0910b1f5",
+      "size": 8717,
+      "mtimeMs": 1796737984380.0078
     },
     "src/wyckoffGlossary.js": {
       "sha": "c8a1fe89c1089c6ee4795c072a713add28b0ab33a176efe5fd144a3838aa1ad2",
@@ -688,7 +688,7 @@
     "src/strategies.jsx": "7e9ba8fb63d086782a42b7e1a1b9a5ed1014e723db16cc8007ca26156bbf04f8",
     "src/style.css": "b4f012a9240e182b5eaefdd50bf18cda45e776da1d1caeb242bbdf14bb1009e3",
     "src/training.jsx": "4b15dea73fe47ba954723abde496252b7876fa0e5b9b8e3be47864667063a875",
-    "src/trainingChart.js": "ef161585f0c83a94492d38c59bf9bb8c7b32569f599584162c0c1f392ed5ebfc",
+    "src/trainingChart.js": "d9abc793a1993cac7f86481f2eb4d0ce6d236970c430bd7fe7221e728dfc1251",
     "src/wyckoffGlossary.js": "9bebd6520ad79808949766120635ab8fb3b8b27510141204ade02f8b616666f8",
     "src/wyckoffParams.js": "f1cfd0f843b981610a6d655dbb70e4ebce9f66dc9be8a4d73180f03f67e8a294",
     "test-support/fixtures.js": "d1bc49cf6c3d8b141d1bd3a81fa0094a6d2d988bf50e6a1f388fc9911801b308",
@@ -816,5 +816,5 @@
     "src/trainingMenu.js": "indexed",
     "src/trainingMenu.test.js": "indexed"
   },
-  "updatedAt": "2026-12-08T13:48:44.309Z"
+  "updatedAt": "2026-12-08T13:56:49.068Z"
 }

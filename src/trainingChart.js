@@ -97,6 +97,22 @@ export function buildTrainingOption({ bars = [], trades = [], avgCost = 0 } = {}
       backgroundColor: 'rgba(20,24,32,0.92)',
       borderColor: line,
       textStyle: { color: '#fff', fontSize: 12 },
+      // 鼠标右键会在鼠标右下方弹出交易菜单，而 ECharts 默认把浮层放在鼠标右下方 20px，
+      // 于是两个浮层叠在一起、把菜单标题行压住。这里把浮层固定挪到鼠标左上方，
+      // 与菜单成对角关系；左/上放不下时换到同侧的另一象限，始终避开右下角。
+      position: (point, params, el, rect, size) => {
+        const gap = 14
+        const [w, h] = size.contentSize
+        const [viewW, viewH] = size.viewSize
+        const px = point[0]
+        const py = point[1]
+        // 左上优先
+        let x = px - w - gap
+        let y = py - h - gap
+        if (x < 0) x = Math.min(px + gap, Math.max(0, viewW - w))
+        if (y < 0) y = Math.min(py + gap, Math.max(0, viewH - h))
+        return [Math.max(0, x), Math.max(0, y)]
+      },
       formatter(params) {
         const p = params.find((x) => x.seriesType === 'candlestick')
         const ts = p?.axisValue || params[0]?.axisValue
