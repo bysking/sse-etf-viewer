@@ -1,0 +1,799 @@
+{
+  "version": 2,
+  "stamps": {
+    "AGENTS.md": {
+      "sha": "05d499fed4348e868e3c65d79122d84f0a3a7b5293b5fa7fa4ec53b090a42d31",
+      "size": 1636,
+      "mtimeMs": 1796732061994.415
+    },
+    ".gitignore": {
+      "sha": "f04f1f248f1acf48b1d0997aae3d8bb45725a502847273add25ea2e29b2a05ee",
+      "size": 249,
+      "mtimeMs": 1796732061996.2444
+    },
+    "README.md": {
+      "sha": "092ea8b6634c12d2d20ba14193b89690723777e9f035ce1424e35e8c5230ca48",
+      "size": 9803,
+      "mtimeMs": 1795350132468.2087
+    },
+    "dev.log": {
+      "sha": "8739018a72091aa94ac02249f4b282340385957e7717a91a3447290741fdd8f8",
+      "size": 6811,
+      "mtimeMs": 1796303777073.4336
+    },
+    "docs/ai-strategy-authoring.md": {
+      "sha": "c67866101cff62765f2266eb8876b6e24ec75db45705c481abac159b6031d4eb",
+      "size": 6467,
+      "mtimeMs": 1795103049210.3477
+    },
+    "docs/deployment.md": {
+      "sha": "06eb296114acbcbb84e888aa93397c98e3709051ce1a2b4abd0ed5ef03bb8103",
+      "size": 4385,
+      "mtimeMs": 1795108637108.1052
+    },
+    "docs/user-guide.md": {
+      "sha": "a4198cb0a2521495f61aa965deab4a37fd661b7b71d43d4d29d5bdafd321b3a3",
+      "size": 24353,
+      "mtimeMs": 1795352739740.229
+    },
+    "docs/wyckoff-calibration-2026-11-19.md": {
+      "sha": "95b687a21e87152d010396710aa22f4d689f314da3345ad18323e9be47b4b588",
+      "size": 7354,
+      "mtimeMs": 1795099613692.2703
+    },
+    "docs/wyckoff-strategy-design.md": {
+      "sha": "efcb1884add441a5ca57b88075e14458801be31caba7deae8ed8d2e755e78643",
+      "size": 48364,
+      "mtimeMs": 1795110751505.035
+    },
+    "index.html": {
+      "sha": "4036ac275b0ed430f00ea2099cf3dcbe08ac4c381c05e06f64678f6a73b2a457",
+      "size": 293,
+      "mtimeMs": 1794835159341.0242
+    },
+    "package.json": {
+      "sha": "b75eba883baf9b29faa2d7ec5e2c74ff49f9d834cf01ebd6b29fd783b4cb5827",
+      "size": 686,
+      "mtimeMs": 1795102444711.5854
+    },
+    "pnpm-lock.yaml": {
+      "sha": "577ca7e6be590e1135e2e019477a28f2f84dd543318d591ba6d1b116428992b5",
+      "size": 72765,
+      "mtimeMs": 1795102444670.0447
+    },
+    "pnpm-workspace.yaml": {
+      "sha": "06eb1e024a7ea3476f849078efeeb0bf15d9634f28d2bed01fb462b6563df871",
+      "size": 48,
+      "mtimeMs": 1795102337035.4265
+    },
+    "scripts/calibrate-wyckoff.mjs": {
+      "sha": "fdb9b63f6a52f4090fa45cd6ecb3eadfa18fc79eb127505dfaca96a8672655a2",
+      "size": 5217,
+      "mtimeMs": 1795099424245.4426
+    },
+    "server/ai/client.js": {
+      "sha": "320215f0cfbb8d7e5a33aad006c527873b222d5a65e5d01d1011c2b2de1b3b67",
+      "size": 6153,
+      "mtimeMs": 1795102582165.8882
+    },
+    "server/ai/client.test.js": {
+      "sha": "da43bd59df6eca5ac32ceb4b28f69ce5d2af9a6a07e71670ed4e078972e22ffa",
+      "size": 6973,
+      "mtimeMs": 1795102550767.752
+    },
+    "server/ai/config.js": {
+      "sha": "3c57714473a0604b76950a4f64c954327f3c6a9c34755134a0aa392bc005d41a",
+      "size": 4262,
+      "mtimeMs": 1795108180496.3755
+    },
+    "server/ai/context.js": {
+      "sha": "f82b37549acea388996ba5aba274425352e59de1636404c34c29742f9af21814",
+      "size": 5224,
+      "mtimeMs": 1795104402959.787
+    },
+    "server/ai/context.test.js": {
+      "sha": "39cd2ee55f6f7f877ad383eb5243ad2e408dc33997e919bd33b62e34f11850a8",
+      "size": 1783,
+      "mtimeMs": 1795100459661.4084
+    },
+    "server/ai/prompts.js": {
+      "sha": "da972ad626353f4f593949f52e1db33b47c2420ca8c1bf7adf270beefb8ec3ec",
+      "size": 4864,
+      "mtimeMs": 1795100500773.0286
+    },
+    "server/ai/service.js": {
+      "sha": "7ea78a681ec31a3208ff5e155a3cadc6388bf10e55eb7e83c0ffa7174d279220",
+      "size": 4795,
+      "mtimeMs": 1795108918970.3398
+    },
+    "server/ai/service.test.js": {
+      "sha": "3d4ee1a64edbd8b9d8c1d3d9879b271b8a04e482ffe753895a477c9b8641eb43",
+      "size": 1500,
+      "mtimeMs": 1795100524112.3533
+    },
+    "server/ai/usage.js": {
+      "sha": "639a58db1dcd044ba647f350f7be4dcad41a1052af235e8260195980ce6ac447",
+      "size": 935,
+      "mtimeMs": 1795108831647.5889
+    },
+    "server/ai/usage.test.js": {
+      "sha": "f148a3b26ffa55dfc085e38ded6bfd49c43ce0860f6ea10bc1e71afb4dec8f55",
+      "size": 2212,
+      "mtimeMs": 1795109085873.305
+    },
+    "server/api.js": {
+      "sha": "35313ba96074b7847317cc7225d2be505eaaa8128339f98cc22eb56f1f0bfda2",
+      "size": 42388,
+      "mtimeMs": 1795352139822.9475
+    },
+    "server/api.test.js": {
+      "sha": "8a98a62399b3ac6cf94fb91974017607ad7cce0119b24835fc1b2063e980fdb7",
+      "size": 16380,
+      "mtimeMs": 1795352666417.2349
+    },
+    "server/auth.js": {
+      "sha": "060b86fbdbe4d887f7e5fa661932685da2ee644bfa961c9d2a99b3ac80fb00f9",
+      "size": 2092,
+      "mtimeMs": 1795108290015.555
+    },
+    "server/auth.test.js": {
+      "sha": "19e29c0ea3d475ae3ee04848cd81afb1cafabd390d15416c1070e157716aa836",
+      "size": 2776,
+      "mtimeMs": 1795108304207.7559
+    },
+    "server/backtest/engine.js": {
+      "sha": "8c34c8f45804e60e4ba7946e5a6dae5801ba9bccf59dee11241b1dd982d30ebf",
+      "size": 11713,
+      "mtimeMs": 1795110028216.8203
+    },
+    "server/backtest/engine.test.js": {
+      "sha": "7b52767121271d66ef93523bf7378bc568d3ed89a393d352689b50a24a003a2a",
+      "size": 8584,
+      "mtimeMs": 1795110223799.3706
+    },
+    "server/backtest/service.js": {
+      "sha": "25bbda9d91412cda1d61eac318ed0dc532560f4a923eca6166d0447349c8793e",
+      "size": 2668,
+      "mtimeMs": 1795104100975.3374
+    },
+    "server/backtest/sweep.js": {
+      "sha": "0fc11213632a88035e207da1afd04a75f904b0d9cb4ad16438901b916452a4e5",
+      "size": 6125,
+      "mtimeMs": 1795109571156.663
+    },
+    "server/backtest/sweep.test.js": {
+      "sha": "e471fbf47eee5165c3153d872b0c1c3120d62c44867cd5bb26df9cf17775a687",
+      "size": 5187,
+      "mtimeMs": 1795109588601.4573
+    },
+    "server/data/adjust.js": {
+      "sha": "29333a159f24f85f2638f31f32b832289836561d8b3a1448021370f610299d42",
+      "size": 4514,
+      "mtimeMs": 1795104015966.2
+    },
+    "server/data/adjust.test.js": {
+      "sha": "c4312b6c3d207e5bd069367d6bba251f191480793fd61b1c1cc6b7fc05c2c574",
+      "size": 5436,
+      "mtimeMs": 1795104155943.5896
+    },
+    "server/data/calendar.js": {
+      "sha": "4178bc8dda73668f56c5696ada262c0f247948f9f980b08967e9ab7df92fe080",
+      "size": 286,
+      "mtimeMs": 1795096486263.9385
+    },
+    "server/data/intraday.js": {
+      "sha": "d702ac9272b60c3b6a7f12ddae5528dc74ce1962f0f07f9c137d01d024353b3c",
+      "size": 11265,
+      "mtimeMs": 1795350766302.1086
+    },
+    "server/data/intraday.test.js": {
+      "sha": "fc1da91839851fd8c85f09776ff0a5b6c91d869494a01f5fc11f841c16125d8e",
+      "size": 7597,
+      "mtimeMs": 1795350782699.6802
+    },
+    "server/data/kline.js": {
+      "sha": "dccbe4274527c8ab671e9891e4af3d110d426d471c22c424ffa35325bf80b6af",
+      "size": 5418,
+      "mtimeMs": 1795103761875.485
+    },
+    "server/data/kline.test.js": {
+      "sha": "ce31e8e5cf368177ad6912d096675141362c653e62752293822034c816730412",
+      "size": 1251,
+      "mtimeMs": 1795097077792.4436
+    },
+    "server/data/snap.js": {
+      "sha": "7d7de151fd02489545b2d227d6adef535333868d9565639acc78ac5b8f52f580",
+      "size": 1384,
+      "mtimeMs": 1795096483627.4902
+    },
+    "server/data/universe.js": {
+      "sha": "0bda84d1072536717bd3060aac89094649b2c14bd09dc654b2176dbbb2095a18",
+      "size": 5617,
+      "mtimeMs": 1795348855892.2708
+    },
+    "server/data/universe.test.js": {
+      "sha": "e4cb0ada8fdeeda639b0862f1e1b0df47b9c528bf32b5ba35527fbd3523b08f7",
+      "size": 1759,
+      "mtimeMs": 1795348832517.4265
+    },
+    "server/jobs/queue.js": {
+      "sha": "96a52ddce6760f9de82ffeeb8f3b4537d50bf67ab9082e32867362a6355b88a7",
+      "size": 462,
+      "mtimeMs": 1795097247392.5034
+    },
+    "server/monitor/check.js": {
+      "sha": "62769a1b2b17cfca0237849f8be78fcbee14dd2991d2391bdc2406e165aedf89",
+      "size": 5961,
+      "mtimeMs": 1795105666327.7192
+    },
+    "server/monitor/check.test.js": {
+      "sha": "880cf1c0e4531d0755b6bb7477c212608542e2e0632054409b67cd21fec9f320",
+      "size": 3497,
+      "mtimeMs": 1795106059490.732
+    },
+    "server/monitor/scheduler.js": {
+      "sha": "f2adf871019faaf04336a540ad3d0407c17221407968fa570664c73126b2caf7",
+      "size": 4250,
+      "mtimeMs": 1795105645801.451
+    },
+    "server/monitor/signals.js": {
+      "sha": "90930184b6edc178f49ef20a75e638a67abb839b2f487019589cf65b0eeff1b5",
+      "size": 4133,
+      "mtimeMs": 1795105430845.2766
+    },
+    "server/monitor/signals.test.js": {
+      "sha": "22ecc20caf59180c4334fad7a9a7c6d0d4ace97280c50eb9607ebea87a4ee997",
+      "size": 4776,
+      "mtimeMs": 1795105522744.6628
+    },
+    "server/notify/dispatch.js": {
+      "sha": "05dc8036eef6f890eee3d69a7ea0d021ef26daddf7b0f878999decb8e21e690b",
+      "size": 7265,
+      "mtimeMs": 1795108255951.9934
+    },
+    "server/notify/dispatch.test.js": {
+      "sha": "119b7a6634683a4d6b02d759e92c7f985ddb7d74bd0d7b3994913bc9da82a0f5",
+      "size": 6732,
+      "mtimeMs": 1795105606898.5688
+    },
+    "server/notify/feishu.js": {
+      "sha": "017d5afd77f9c3cbade95c4fd1270a8e2a0584ba2dad28d92ce20449361889d9",
+      "size": 3386,
+      "mtimeMs": 1795105557997.6829
+    },
+    "server/notify/telegram.js": {
+      "sha": "174159b7a5e688191cda0e58877fe14bfe9740347bc0362a403961780c61b26f",
+      "size": 2568,
+      "mtimeMs": 1795105569698.0786
+    },
+    "server/paper/confirm.js": {
+      "sha": "1f29f19fca380d254821a9f1b7a151494d359c01bf5afc7250537f8dc036aeb6",
+      "size": 3098,
+      "mtimeMs": 1795107073049.071
+    },
+    "server/paper/confirm.test.js": {
+      "sha": "1187fdd224f33531de500ef87dd8931e04e9763e357aadd76e77cf9f3b77ddcf",
+      "size": 5096,
+      "mtimeMs": 1795107111503.7712
+    },
+    "server/paper/service.js": {
+      "sha": "4a8bd97aef5432d277e0a7f8e7bf5b85532fd6a2cf370edced7d8a50dd4108dc",
+      "size": 11104,
+      "mtimeMs": 1795105395263.6748
+    },
+    "server/paper/service.test.js": {
+      "sha": "99d101c5021640eaea0bdb9cc4445eb99eeb3aff258b1efaa1d532af40654b72",
+      "size": 9810,
+      "mtimeMs": 1795105347957.4155
+    },
+    "server/prod.js": {
+      "sha": "e844e3958a144261a388d3991786a3db430389d5eeeb7aee8b6705d6ccf9f125",
+      "size": 2737,
+      "mtimeMs": 1795108469896.429
+    },
+    "server/sse.js": {
+      "sha": "ab0a549c600cb5079cd30c3b163bc3a8e85929f61688837f549a6441819f06d9",
+      "size": 9104,
+      "mtimeMs": 1795096457137.2844
+    },
+    "server/store/crypto.js": {
+      "sha": "aad2efe7cd1eaae382259ee3edb4a25ab234358c2f48e3ff711b2a9b8100de63",
+      "size": 2883,
+      "mtimeMs": 1795108097335.0413
+    },
+    "server/store/crypto.test.js": {
+      "sha": "cab96c2b30c729757916395c27e5bee7f0d324c04857dcd3c0c27034ee23e492",
+      "size": 1871,
+      "mtimeMs": 1795108110689.926
+    },
+    "server/store/db.js": {
+      "sha": "11ac4c2120129ddc3560a238afda3b70cb861f91357b30c8dff37ebb32786b50",
+      "size": 1348,
+      "mtimeMs": 1795103412007.5186
+    },
+    "server/store/db.test.js": {
+      "sha": "80102f6c53f204692375a2a9c43320bdcefdcf8001d458be19bcd0aa7d22942d",
+      "size": 2229,
+      "mtimeMs": 1795097084323.863
+    },
+    "server/store/migrate.js": {
+      "sha": "600dd60a435c53268e2c79e7c5e225fac32eec39293dbba126d6495598a60724",
+      "size": 1612,
+      "mtimeMs": 1795352182531.9585
+    },
+    "server/store/migrate.test.js": {
+      "sha": "06dec69eb218b34e6ccbe7b5a37e9325c20be7fbc556a99cbbeb732d31f73922",
+      "size": 2271,
+      "mtimeMs": 1795104942069.0283
+    },
+    "server/store/repositories.js": {
+      "sha": "f41eaacea26db1510cf37f7b1d45e5981b4a68c779bf09d9d1bb9f9c36c0de3b",
+      "size": 24166,
+      "mtimeMs": 1795352200694.837
+    },
+    "server/store/repositories.test.js": {
+      "sha": "7c394cc2ceb2f6be6b4c34be15be533eadfbf5bc541cff85266fc72318b6b63e",
+      "size": 4484,
+      "mtimeMs": 1795101890095.3184
+    },
+    "server/store/schema.sql": {
+      "sha": "d4f5d78b785fcb11d96b11b572219a688c2eb03d851612f5d22f95b417d95167",
+      "size": 7025,
+      "mtimeMs": 1795352175102.4216
+    },
+    "server/store/training.test.js": {
+      "sha": "af8aeebcb0d4ab1484742ba9af781b110c2abd1647829f0fdea27b247da9b8e9",
+      "size": 5805,
+      "mtimeMs": 1795352666423.2346
+    },
+    "server/training/service.js": {
+      "sha": "fefaa55899598e7b5ebc5f123e18e26824c58cfc3152a35ee62f839a681d43f0",
+      "size": 9076,
+      "mtimeMs": 1795352237946.3572
+    },
+    "shared/indicators.js": {
+      "sha": "bda3f20bf877ebcfda47d1f67258d27e6610760d8abc8f92ad1d424b8ead385a",
+      "size": 7053,
+      "mtimeMs": 1795096538790.563
+    },
+    "shared/indicators.test.js": {
+      "sha": "e3fd1e8e1b532a1371d4b3de00e83b77a766df88658ff5a80f98e8a9c50d1062",
+      "size": 2000,
+      "mtimeMs": 1795096910856.8496
+    },
+    "shared/strategy/evaluate.js": {
+      "sha": "72af7baa4c8252bb87ade4b14decd53d92ed0c30ba0903a671b90a32a66d4b2c",
+      "size": 7044,
+      "mtimeMs": 1795110483654.6472
+    },
+    "shared/strategy/validate.js": {
+      "sha": "cf2a53a8eda25ff3e6a9cc2256bc29ad079ddc4faf972bd9ecc65469cf5bb3df",
+      "size": 13193,
+      "mtimeMs": 1795110552493.36
+    },
+    "shared/strategy/validate.test.js": {
+      "sha": "a6c1450e2db417a5df321bbb9652f75a75535585e670379d381095dad7982298",
+      "size": 2302,
+      "mtimeMs": 1795100355951.426
+    },
+    "shared/training/engine.js": {
+      "sha": "501a8bee510ddad41b032d810b0266c667c7835527cc11382a89e4b308419ee0",
+      "size": 5582,
+      "mtimeMs": 1795352121776.828
+    },
+    "shared/training/engine.test.js": {
+      "sha": "1715c868d51d6540c7b85a1733438c9ef18fdb9b0f89b246db0411133c584c18",
+      "size": 9561,
+      "mtimeMs": 1795352626363.401
+    },
+    "shared/wyckoff/analyzer.js": {
+      "sha": "6a9763a39e2c4bc8c0ce67d4586800b7986552d1f7b03abf7c7d9da0a8076ec1",
+      "size": 25315,
+      "mtimeMs": 1795110441820.0142
+    },
+    "shared/wyckoff/analyzer.test.js": {
+      "sha": "37e9d255b8cbd29c303cebac2eb7abbc271ce05fe0a351deaf2caa13721b30c1",
+      "size": 5739,
+      "mtimeMs": 1795099193404.5408
+    },
+    "shared/wyckoff/config.js": {
+      "sha": "7291a37e291cb9f330ae5fb0474d059b63004238549ba6fc9b61f8200b50bd36",
+      "size": 3942,
+      "mtimeMs": 1795110341284.3042
+    },
+    "shared/wyckoff/config.test.js": {
+      "sha": "a7e9de9f81fcaf77274d15f731878684825b0f460fc0d490ae09fca51165b34f",
+      "size": 1835,
+      "mtimeMs": 1795099467289.6638
+    },
+    "shared/wyckoff/eventStudy.js": {
+      "sha": "1b89a14619ae9a40d965c39514a9ae7022342524b5fc5926bec84bea599f025b",
+      "size": 2815,
+      "mtimeMs": 1795097999845.4072
+    },
+    "shared/wyckoff/eventStudy.test.js": {
+      "sha": "67f425faa1ea507ae4fd6c8cb9dc0a92ad7bdc9fbe3e0b250f59827a1ecd37ec",
+      "size": 1781,
+      "mtimeMs": 1795098007118.854
+    },
+    "shared/wyckoff/features.js": {
+      "sha": "7bc2b8dfc61afe66b2dfcbd8efa732bea11c6004c4b231da68eacd26ced5552f",
+      "size": 2115,
+      "mtimeMs": 1795096559273.843
+    },
+    "shared/wyckoff/recommend.js": {
+      "sha": "32220018ed770fc0abc6d30ab5bffef8ece17c6b815018e0732b74b22ace7b2e",
+      "size": 13069,
+      "mtimeMs": 1795346424361.4138
+    },
+    "shared/wyckoff/recommend.test.js": {
+      "sha": "9f99d47a6062491eaf3b93f50479d156b1c0e66c4e6c60afcb03297aea21a550",
+      "size": 6536,
+      "mtimeMs": 1795346470192.6763
+    },
+    "shared/wyckoff/structure.js": {
+      "sha": "550d9a480f48f3eea16605dcd5b88baed5b2cf8acf8e0b7885ef3671f1a5fc4f",
+      "size": 8081,
+      "mtimeMs": 1795110322469.5454
+    },
+    "shared/wyckoff/weekly.test.js": {
+      "sha": "7da658d969fe8170d46fa26a4e17a6b93691dfd392f32ff3b17a4fb3aafdb224",
+      "size": 2927,
+      "mtimeMs": 1795110568883.692
+    },
+    "src/ai.jsx": {
+      "sha": "a0620d293082e6b7b1d337b41984c82e71e7b63fbdd4b0612527dacb73b5061e",
+      "size": 27763,
+      "mtimeMs": 1795108995661.4297
+    },
+    "src/api.js": {
+      "sha": "8a1745560c928f35d34c87993a90ad66545f16d0c840ed1bbf13f74deab424a1",
+      "size": 2288,
+      "mtimeMs": 1795108369200.5222
+    },
+    "src/chart.js": {
+      "sha": "63aa763e826bf9ffc65bcc224b3e87351cb77a45783a9c7ab645d5d5f67be856",
+      "size": 6375,
+      "mtimeMs": 1794835159344.1133
+    },
+    "src/components/DividendPanel.jsx": {
+      "sha": "d9ee54b76110141605e5b50024f109b521bb47103be4d304bffd3bd050845125",
+      "size": 4519,
+      "mtimeMs": 1795104232726.2698
+    },
+    "src/components/EChart.jsx": {
+      "sha": "f5c2136c062bdd9d60c2862c58238a3c113c89e8e690a904a8452a5c17f11927",
+      "size": 1085,
+      "mtimeMs": 1795348417885.9363
+    },
+    "src/components/EventInfo.jsx": {
+      "sha": "e476c140ea87e4bd9b0c56da917d0dfdc1dfd5ae578844788db427849cfd6c59",
+      "size": 2426,
+      "mtimeMs": 1795345777699.0605
+    },
+    "src/components/KeyDiagnostics.jsx": {
+      "sha": "53dca189bbc113d488b47bbb8f6288fc24ae639b9a25ae1ce6bc5303b3946970",
+      "size": 6528,
+      "mtimeMs": 1795351830480.6553
+    },
+    "src/components/ParamSuggestPanel.jsx": {
+      "sha": "bd340df4a8237baed62e913124ac8ca7337278cab399a999aa3b41a619e0f634",
+      "size": 9760,
+      "mtimeMs": 1795346534915.1394
+    },
+    "src/components/RatioButtons.jsx": {
+      "sha": "38dd25c7c616611ef867db7ebf668af73df49b509b95baacce2907b85814ee6b",
+      "size": 4113,
+      "mtimeMs": 1795352315806.6462
+    },
+    "src/components/RatioSelect.jsx": {
+      "sha": "31ec3c741b53f4397026e7a9a5984f9c9dd00ab98322e3aea9064abd7d97fb6e",
+      "size": 165,
+      "mtimeMs": 1795352419595.9016
+    },
+    "src/components/SweepPanel.jsx": {
+      "sha": "710d13b1eea72d6de93c59e02a7c0861d0c71aea6dac4b8b98c33e82d0d7e715",
+      "size": 6789,
+      "mtimeMs": 1795109735286.8044
+    },
+    "src/hooks/useContextMenuAdvance.js": {
+      "sha": "a95ed2904a66476ddc4bbd24688fe11098e6ced2d0b107730b93a6a3a20bc263",
+      "size": 8355,
+      "mtimeMs": 1795351762987.405
+    },
+    "src/hooks/useContextMenuAdvance.test.js": {
+      "sha": "23970001fae824a257d81a872e638460261f104c55f343a7d2d7bf2d3375b7dd",
+      "size": 3554,
+      "mtimeMs": 1795351881749.9646
+    },
+    "src/indices.js": {
+      "sha": "9fe465a2d2a959a1e3135d9ca4590fd97442bcf2acc0cc6068a6bfd6a5486d64",
+      "size": 846,
+      "mtimeMs": 1794835159344.1133
+    },
+    "src/main.jsx": {
+      "sha": "ab3c3b44463410243532fc54a24ae42a98871157e441f8463354293a65fbdfc7",
+      "size": 22131,
+      "mtimeMs": 1795348693155.5564
+    },
+    "src/monitor.jsx": {
+      "sha": "1c7c1bc0d69a3bea0aa06eb3d2781f33540414c81b14e9d42a5b21dcf610b306",
+      "size": 19908,
+      "mtimeMs": 1795345806279.2107
+    },
+    "src/research.jsx": {
+      "sha": "2b59ce688e2dcf6a23222a9649d1980ecb974f625fb3fac87e8d076dc8722237",
+      "size": 25703,
+      "mtimeMs": 1795346110580.0432
+    },
+    "src/researchChart.js": {
+      "sha": "3c26dc2ad4aba2f2b465828339b27d91e7311b325efb0841738ac05657847285",
+      "size": 10968,
+      "mtimeMs": 1795345815862.1104
+    },
+    "src/strategies.jsx": {
+      "sha": "44655fefdb8805a7cdcd53f82b954dbec1b97f668dc39ea6cb9d6bbbed4328ed",
+      "size": 11297,
+      "mtimeMs": 1795108456832.739
+    },
+    "src/style.css": {
+      "sha": "6b36edc747b75c4b6b9bca5dff7ab35794b0669c71abf511fd6d88f381ec8d41",
+      "size": 6847,
+      "mtimeMs": 1795351793177.364
+    },
+    "src/training.jsx": {
+      "sha": "69d7794f8b5c2960f2f37cfa3437de3e31aaed1805381f9079d51070dcc1b074",
+      "size": 31826,
+      "mtimeMs": 1795352813715.7627
+    },
+    "src/trainingChart.js": {
+      "sha": "b44639cffe4d6765ed2cd9d9290aa53adc77ffc248a893b25f2f7c8a76dc1b16",
+      "size": 6360,
+      "mtimeMs": 1795348346063.6033
+    },
+    "src/wyckoffGlossary.js": {
+      "sha": "c8a1fe89c1089c6ee4795c072a713add28b0ab33a176efe5fd144a3838aa1ad2",
+      "size": 5012,
+      "mtimeMs": 1795345656342.0933
+    },
+    "src/wyckoffParams.js": {
+      "sha": "a47af05a6a6dad6110c0a5b50051925d3d164aff7e3612000292047bb1aad94d",
+      "size": 8383,
+      "mtimeMs": 1795346130830.7642
+    },
+    "test-support/fixtures.js": {
+      "sha": "070fc2243e855f771ee2d6eabfe8574eed06192df8a596e23f867bdde2b6832c",
+      "size": 2488,
+      "mtimeMs": 1795097039438.314
+    },
+    "vite.config.js": {
+      "sha": "df90afa00a0c421c1f1eba4967a95cfea4c01a3968edb32d4c6b2ccfa1395063",
+      "size": 1438,
+      "mtimeMs": 1795109214424.3716
+    }
+  },
+  "entries": {
+    ".gitignore": "2bf2d73d8403f3098d03a05fb7fec8608cecf4b3b074784b2e9e23c1ac39f8cd",
+    "AGENTS.md": "16e250478336dba1a94705a61127618b6f4a87afe91480ec72e233da4284c3b8",
+    "index.html": "6045e0268eb338283f451ea14914c2606f956f89b29b8962885c29891ccd9a91",
+    "pnpm-workspace.yaml": "ca3e286c9ddd85343c45a6d8e35218efe8063bcebaaec9813a7a35d2f59ee5ae",
+    "scripts/calibrate-wyckoff.mjs": "8de963384472ce344229ed21101953632781d02323952fb24b4d8a00b317e1c4",
+    "server/ai/client.js": "3f4dcaaeba8c30c018a61854d4d902a0e0fcc7310867d65095451a106a6cdb81",
+    "server/ai/client.test.js": "4b34bb502f86fc6c6030d74c720876ab26a2e1cfcff7b5f040c6e09753689f00",
+    "server/ai/config.js": "c3d61bbb9648e56f67b8b6d8bf1c74b2cb83c587277610c527b43aa2812a1e5b",
+    "server/ai/context.js": "4f5e3d486d5e91ef87eb410e48e70689f1ad078af6b8eeba860194008a39f81b",
+    "server/ai/context.test.js": "1446046a66bb99c14e4d56585d4ad778c6ae28fa08dcd07bcdb60126a3439890",
+    "server/ai/prompts.js": "bafe2caeb36cf0a0e926a8413cdfb1e41f5c3ca27bc2a414b848b45b3b2dff95",
+    "server/ai/service.js": "1f09e7a2c1c2800fb22585bc2bf9778d48d0dcf5a2759e8a6f2b950da53152ba",
+    "server/ai/service.test.js": "eff0dce6a16f39e579dfe4c4db169685f955c4acf2ae6ff6b0f486ce459e8c62",
+    "server/ai/usage.js": "e5deb8fc61e1fc4ae998efbc2d3fa6c0a8f71390414fe075f33579fe5054b58b",
+    "server/ai/usage.test.js": "ca4f7a1d84b2e6216a2223b26ff93662e48ecb404a0409c9eda2f9dd2f63d812",
+    "server/api.js": "bf806b7171a3b03a2e256f6a2a56c1d65970e7ae341ca72a052adc153db0e0ca",
+    "server/api.test.js": "64858e2ac1fbdba5916a85887239f07bcd5673ce5162942f4d54cde0ca543e95",
+    "server/auth.js": "f92c30149612bb9a5c4a1759ff8a332f8369c7d6f92c02b680c1d916db709e3f",
+    "server/auth.test.js": "944a3abfa72a8b06e9d017785079d8f560e5232dcfb2573c3c9f6e0c461589fc",
+    "server/backtest/engine.js": "e1aae80d3c9d8801dcc8bc2b1cbc9ef6e43de26bee4335ce7b2bd882a75d4613",
+    "server/backtest/engine.test.js": "af6041fea9df1846ad94d4a381f571a437b2dcaa2132aa2b8f8b8fe7c9aa1e58",
+    "server/backtest/service.js": "6051b02fd4ef07a5d1a2a18578f0336689176d97209e23a3fb097f415e4db0e6",
+    "server/backtest/sweep.js": "004c9c3e381f55a380117efd410ee2175eefa3eefaeaa69ec3fcb0a2be87cde4",
+    "server/backtest/sweep.test.js": "3660af158bf7f25ba0b8a978fbbbee3612b1f49e070e68e79a7a4ca7a72ccbd1",
+    "server/data/adjust.js": "2e4c5cc8ed55b34b39f8acfda687ef9a3d1415fc57d6cc12292a6de4bc84c8a6",
+    "server/data/adjust.test.js": "f7d8468115a1c0a611a99ef5290572414b87b9dd7d25507c4e07fec4737e0572",
+    "server/data/calendar.js": "79e052795ca74b4eb092b5cf46a601abd10b2585604ae56b8649b120cd82e820",
+    "server/data/intraday.js": "3f9fb1ac00a064d210a0130176de18781285c86b726bd3f8f87c16670b97f616",
+    "server/data/intraday.test.js": "a62dbb61fe52a3aaf8579670ab730621a021f0e2820a29aade458c4ac4e55737",
+    "server/data/kline.js": "74036442fd483f3c1e534d98e7d4670b46cfedebed10c5def140a828aa791b01",
+    "server/data/kline.test.js": "13d9167f784533c7e16fd1e776319db4870cf3063a53dca0e27889b98a806550",
+    "server/data/snap.js": "aa11aae01d1bb60a3d021b0a1a539c0a51064b4eed0bf44a6a6f7426fabcb1f3",
+    "server/data/universe.js": "4ff6ddf27ba4bdc94d2dc291ff7354d146e9f78e94e69e47fe33d1e96f149a11",
+    "server/data/universe.test.js": "9b4c12d124a5f5bfc19196139d123ed3b135c48cf1e2609b97768a7e07e547b7",
+    "server/jobs/queue.js": "47708388620c954b69d121a57ad1cbdfe1d4ef70cc64b811198109f74e906162",
+    "server/monitor/check.js": "93222e81b6d65d7bd668a4d9e3a05b252c3383d1a85cfd649def83138b4c301f",
+    "server/monitor/check.test.js": "f4252de1b1d8f44a28607613fe6000acf8d40187e15dc3d25a0686a03b0e9dda",
+    "server/monitor/scheduler.js": "93a5007cf69394b522e63e1aba67ea7be74c5d1d577d4c35dd63c8bc7fa11591",
+    "server/monitor/signals.js": "d45103eaf7609557948a44be0cf1abf77b9f57792c2ffa51c6a85710020a4dae",
+    "server/monitor/signals.test.js": "f40ef2c136b83a78209a68460552536ed76e3e11ebbf02fecda402388259296f",
+    "server/notify/dispatch.js": "842371d4eb6dbe82d33c1aca9b53300b70d1be4f15a25f473178045d9d1a928d",
+    "server/notify/dispatch.test.js": "61f653e831b1c79e32ade75125c088e762cfdd1537a5f509f7cae64e503f757f",
+    "server/notify/feishu.js": "430dfc4c271900167e2d2d02e41888105ab9801dbc78886319a4d713cfd7918a",
+    "server/notify/telegram.js": "638efc8509fbde947b74e9e072c5c2c28a5f632a25f5924716f099eea27fe6bc",
+    "server/paper/confirm.js": "78c5e6bd1a718209f556d69d735e5cbe569959804ca17a885b4265c6fd12ef85",
+    "server/paper/confirm.test.js": "552776e4e2498e318fb62829a5806463c5dab6bf5ad347a0869694b409e8626e",
+    "server/paper/service.js": "af4bbeefd2d236a070c4b8c5530bc2b813887eaf3ac5c7311e9caa9c9ef4a5bf",
+    "server/paper/service.test.js": "cb6cca64d973cc80073bccbbad20b0f51820614692dd6ca3d6ffec596b7a440d",
+    "server/prod.js": "bdd0547f380fc751e88b5b1febb999dce8eb1701ee513d9d5f5bd8b281394b2c",
+    "server/sse.js": "37ae4fb06a6765ca5e3c841a2967181fcec63a87a4cfb368370933dd36962241",
+    "src/hooks/useContextMenuAdvance.js": "7003c2f6ccab0eeba29cd74c4380d51b1ca17c7ebcdedd466eb078a05391631e",
+    "server/store/crypto.js": "deec340b39e49c8ae10333c5f183edcf33c9d716e108a81fe5c405aff1b85dbf",
+    "server/store/crypto.test.js": "42137e8495f9c787f6f8a3b4c24992026d5b411fdf944683e9761342a303d757",
+    "server/store/db.js": "77ad0476f307a49ccdfaa7a6cb27ad99b64d7673f8651d3c070866751b2f3b51",
+    "server/store/db.test.js": "c504d7aa4b029ff159b00e29fffb914f47ad15a83e43b0387f8550980dce71e9",
+    "server/store/migrate.js": "341d5e2e902a594b8d84a6cdd158319c1f42f665a6460caba7f5f1226d50ab48",
+    "server/store/migrate.test.js": "58f0e102763adadaaf6efbdf14607fab0f107f64677ebcccfeb2960403a00047",
+    "server/store/repositories.js": "5638f52522650d45200d5a7a609ae56bb3af041dfc558240631313eb3b7831d1",
+    "server/store/repositories.test.js": "eabc2e8b0538d68cfffb2255ce87454b56a5df54b1ce2cb50cfb8eb509a0bf8a",
+    "server/store/schema.sql": "3578b33abb60a2fdd966d388c4c713f5563164853aaaafe8566d2c84af297007",
+    "server/store/training.test.js": "51c38dbeff73ae9ae643dcb5d9ebadde7e5e358728009bbebb3c853aeb138c6a",
+    "server/training/service.js": "b5c987b6477c83ba6eb61ec2a3a4827c560e0a26f7cb2eff87dcd1a991c52313",
+    "shared/indicators.js": "26773a4b3133237fccdbe8c13be0f15085690a9f286c46f8bb5ba1bc301776ce",
+    "shared/indicators.test.js": "e8976ae1e8e12165afcdbfc6faed714a4a014c6e749e9e81248aaaa66e4b0207",
+    "shared/strategy/evaluate.js": "56ea7124a0cf4ed33b1c16f155a111aa3e42b5c6d2e18409a7ac69d379262b18",
+    "shared/strategy/validate.js": "d5bbef9b32851462295640536aff0fc6f8e47869a54b5e0ddce8c40b8b7d77de",
+    "shared/strategy/validate.test.js": "5964953d27b5631b8ffc43b075b63c117884a42604d35e1e60bd3ea29cd10d23",
+    "shared/training/engine.js": "bc0408daf0b9dc1efa33d7985a6c59a910c5c937932065807f86e784f14da4fc",
+    "shared/training/engine.test.js": "37caae1795d166bfa146b065220bc6d7c8d0906933f61aac1af5e95806549d1a",
+    "shared/wyckoff/analyzer.js": "96c5088f296dc0d5fe9b647741914581ef9b915beefdd8b9f005177ec6cd9539",
+    "shared/wyckoff/analyzer.test.js": "4f49686fa891c75e2bf807745ef20f1632eec63b25dbed8a31e23580c52c3596",
+    "shared/wyckoff/config.js": "c36e330ae3472f470cf40fc3e39b504e089497911712b6512a80d3a9f07ac12d",
+    "shared/wyckoff/config.test.js": "fa484185767a58506f0a911d1aa8a6081a1bcf22975348accf7ef900dbb45588",
+    "shared/wyckoff/eventStudy.js": "1a332fecb0f5c74a7dd12b5e2eaca043a4fd475b6e5ea69276d8dfb1e61872f9",
+    "shared/wyckoff/eventStudy.test.js": "3d95b3c18c572633e96899fce3842d8629be83f30c3a89ffbb98b56c8c595595",
+    "shared/wyckoff/features.js": "c51fffd2418dbcfc5f11cd49150b171cce22ff95cf9eb7f2b68850abfe8f7892",
+    "shared/wyckoff/recommend.js": "be99a1ac734fa9fc1d3852adb1384b9e864c1427c3cc643265e9cc7ebb8af099",
+    "shared/wyckoff/recommend.test.js": "dddeedd8cfa4dc4cb1ba4234e34ff06747a573ed07798811779da181892bf2ee",
+    "shared/wyckoff/structure.js": "4c1e596d916148bfdf5d2cc96721822723e065cec717f9a978710c83be296690",
+    "shared/wyckoff/weekly.test.js": "70339541594f6bb365ef6d465c3721fd4c47fd5dc97ef9c6661cd1de6e487a2d",
+    "src/ai.jsx": "decb714e3718d8ea14dda3ea915eb9870db0e4b988d72f82fbcd511f81d6cc23",
+    "src/api.js": "7014e0d5801f8dafc99825f8b189be33ee70908aac652c1c4d0f691cbadbfabf",
+    "src/chart.js": "dcc306c2e30c4e458d64c1cd7d2122a1d32ac508f32d3b87882b32b470f82efc",
+    "src/components/DividendPanel.jsx": "e95e146385bd8c01a0494bb45aef825d5b832781025f4cba4ceb3512e4576bac",
+    "src/components/EChart.jsx": "bec60cb176aa79f0155cb9578163ed7f7f4b906d8a71905f2358ced57848db73",
+    "src/components/EventInfo.jsx": "6a0ebeeda31b984ef18b5c0e583b5049c0116e47b4c38b640d880b0d7cc785eb",
+    "src/components/KeyDiagnostics.jsx": "56929105bc81df9781b283e1a271aa06cbab88695fa7ac2364dc4eed58cbdf84",
+    "src/components/ParamSuggestPanel.jsx": "b1f4b1590139544cae2647095bb82c6b950a2ee172c438680af03678ec9b284b",
+    "src/components/RatioButtons.jsx": "3b15d9ee45437c3198cd5a597975b4bb5384b6e152c7115a43db5ecad50577db",
+    "src/components/RatioSelect.jsx": "12a3becfef4822309039994281f3ae088c970acad0660abde2739c3da8638f1e",
+    "src/components/SweepPanel.jsx": "5b2ae1897a9d5b6e2175aa3e1ced9dd0d3e0c4bce84484bdf47f7cd347329caf",
+    "src/hooks/useContextMenuAdvance.test.js": "84e63f321331d5a503341724416270d1ae30b64f792e5dd750e091dd25e09b18",
+    "src/indices.js": "33688452a58e813d7c77494d3f366f17655237016c808a302e2c54fdfd0e42fa",
+    "src/main.jsx": "b2f3cff97f85ca3ba14d70982221945923dd098c80b4492dde1ee4d76ceb6c94",
+    "src/monitor.jsx": "e5acbab951b6af4778e90794a54049452af487e27265437577929af6d859bf41",
+    "src/research.jsx": "5ce49100ecee7e6dbe097d0e1d9276530a041e684026f6a248668a440b4bd032",
+    "src/researchChart.js": "6720a1003a470d55598c7b5a1209918d6cf7b9d2c856b6a29bf91326269aad42",
+    "src/strategies.jsx": "7e9ba8fb63d086782a42b7e1a1b9a5ed1014e723db16cc8007ca26156bbf04f8",
+    "src/style.css": "b4f012a9240e182b5eaefdd50bf18cda45e776da1d1caeb242bbdf14bb1009e3",
+    "src/training.jsx": "e601d499e52336d72286cd5d18698e63957ed8b628343062901f6fa9804cffdb",
+    "src/trainingChart.js": "77aa2eb00f978732cfc2c16ab2cc495fdf9c48524b227137481d9a07f9c8da6c",
+    "src/wyckoffGlossary.js": "9bebd6520ad79808949766120635ab8fb3b8b27510141204ade02f8b616666f8",
+    "src/wyckoffParams.js": "f1cfd0f843b981610a6d655dbb70e4ebce9f66dc9be8a4d73180f03f67e8a294",
+    "test-support/fixtures.js": "d1bc49cf6c3d8b141d1bd3a81fa0094a6d2d988bf50e6a1f388fc9911801b308",
+    "vite.config.js": "23dfa42cfb914a600f899c2a6a7f36fea7ce7db41aa069a69ac9ecde287bd863"
+  },
+  "source": {
+    "AGENTS.md": "indexed",
+    ".gitignore": "indexed",
+    "README.md": "observed",
+    "dev.log": "indexed",
+    "docs/ai-strategy-authoring.md": "observed",
+    "docs/deployment.md": "observed",
+    "docs/user-guide.md": "observed",
+    "docs/wyckoff-calibration-2026-11-19.md": "observed",
+    "docs/wyckoff-strategy-design.md": "observed",
+    "index.html": "indexed",
+    "package.json": "observed",
+    "pnpm-lock.yaml": "indexed",
+    "pnpm-workspace.yaml": "indexed",
+    "scripts/calibrate-wyckoff.mjs": "indexed",
+    "server/ai/client.js": "indexed",
+    "server/ai/client.test.js": "indexed",
+    "server/ai/config.js": "indexed",
+    "server/ai/context.js": "indexed",
+    "server/ai/context.test.js": "indexed",
+    "server/ai/prompts.js": "indexed",
+    "server/ai/service.js": "indexed",
+    "server/ai/service.test.js": "indexed",
+    "server/ai/usage.js": "indexed",
+    "server/ai/usage.test.js": "indexed",
+    "server/api.js": "indexed",
+    "server/api.test.js": "indexed",
+    "server/auth.js": "indexed",
+    "server/auth.test.js": "indexed",
+    "server/backtest/engine.js": "indexed",
+    "server/backtest/engine.test.js": "indexed",
+    "server/backtest/service.js": "indexed",
+    "server/backtest/sweep.js": "indexed",
+    "server/backtest/sweep.test.js": "indexed",
+    "server/data/adjust.js": "indexed",
+    "server/data/adjust.test.js": "indexed",
+    "server/data/calendar.js": "indexed",
+    "server/data/intraday.js": "indexed",
+    "server/data/intraday.test.js": "indexed",
+    "server/data/kline.js": "indexed",
+    "server/data/kline.test.js": "indexed",
+    "server/data/snap.js": "indexed",
+    "server/data/universe.js": "indexed",
+    "server/data/universe.test.js": "indexed",
+    "server/jobs/queue.js": "indexed",
+    "server/monitor/check.js": "indexed",
+    "server/monitor/check.test.js": "indexed",
+    "server/monitor/scheduler.js": "indexed",
+    "server/monitor/signals.js": "indexed",
+    "server/monitor/signals.test.js": "indexed",
+    "server/notify/dispatch.js": "indexed",
+    "server/notify/dispatch.test.js": "indexed",
+    "server/notify/feishu.js": "indexed",
+    "server/notify/telegram.js": "indexed",
+    "server/paper/confirm.js": "indexed",
+    "server/paper/confirm.test.js": "indexed",
+    "server/paper/service.js": "indexed",
+    "server/paper/service.test.js": "indexed",
+    "server/prod.js": "indexed",
+    "server/sse.js": "indexed",
+    "server/store/crypto.js": "indexed",
+    "server/store/crypto.test.js": "indexed",
+    "server/store/db.js": "indexed",
+    "server/store/db.test.js": "indexed",
+    "server/store/migrate.js": "indexed",
+    "server/store/migrate.test.js": "indexed",
+    "server/store/repositories.js": "indexed",
+    "server/store/repositories.test.js": "indexed",
+    "server/store/schema.sql": "indexed",
+    "server/store/training.test.js": "indexed",
+    "server/training/service.js": "indexed",
+    "shared/indicators.js": "indexed",
+    "shared/indicators.test.js": "indexed",
+    "shared/strategy/evaluate.js": "indexed",
+    "shared/strategy/validate.js": "indexed",
+    "shared/strategy/validate.test.js": "indexed",
+    "shared/training/engine.js": "indexed",
+    "shared/training/engine.test.js": "indexed",
+    "shared/wyckoff/analyzer.js": "indexed",
+    "shared/wyckoff/analyzer.test.js": "indexed",
+    "shared/wyckoff/config.js": "indexed",
+    "shared/wyckoff/config.test.js": "indexed",
+    "shared/wyckoff/eventStudy.js": "indexed",
+    "shared/wyckoff/eventStudy.test.js": "indexed",
+    "shared/wyckoff/features.js": "indexed",
+    "shared/wyckoff/recommend.js": "indexed",
+    "shared/wyckoff/recommend.test.js": "indexed",
+    "shared/wyckoff/structure.js": "indexed",
+    "shared/wyckoff/weekly.test.js": "indexed",
+    "src/ai.jsx": "indexed",
+    "src/api.js": "indexed",
+    "src/chart.js": "indexed",
+    "src/components/DividendPanel.jsx": "indexed",
+    "src/components/EChart.jsx": "indexed",
+    "src/components/EventInfo.jsx": "indexed",
+    "src/components/KeyDiagnostics.jsx": "indexed",
+    "src/components/ParamSuggestPanel.jsx": "indexed",
+    "src/components/RatioButtons.jsx": "indexed",
+    "src/components/RatioSelect.jsx": "indexed",
+    "src/components/SweepPanel.jsx": "indexed",
+    "src/hooks/useContextMenuAdvance.js": "indexed",
+    "src/hooks/useContextMenuAdvance.test.js": "indexed",
+    "src/indices.js": "indexed",
+    "src/main.jsx": "indexed",
+    "src/monitor.jsx": "indexed",
+    "src/research.jsx": "indexed",
+    "src/researchChart.js": "indexed",
+    "src/strategies.jsx": "indexed",
+    "src/style.css": "indexed",
+    "src/training.jsx": "indexed",
+    "src/trainingChart.js": "indexed",
+    "src/wyckoffGlossary.js": "indexed",
+    "src/wyckoffParams.js": "indexed",
+    "test-support/fixtures.js": "indexed",
+    "vite.config.js": "indexed"
+  },
+  "updatedAt": "2026-12-08T12:24:05.227Z"
+}

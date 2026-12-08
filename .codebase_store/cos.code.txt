@@ -1,0 +1,146 @@
+#COS-CODE-VOLUME: 1
+
+===/<repository>/===
+.gitignore[FG3T]: F:声明哪些产物与本地运行期数据不进版本库 | R:code:.codebase_store/config.json | A:- | S:忽略规则必须写成 `/data` 而不是 `data`，否则会把 server/data/ 源码一起忽略
+AGENTS.md[SG4T]: F:把 cos 索引的会话使用约定固化给所有编码 Agent | R:code:.codebase_store/cos.txt | A:- | S:cos:rules 区块由 cos init 写入并与 .codebase_store/ 重复维护，改规则只改这里会造成两套约定
+index.html[EV4T]: F:提供 Vite 单页入口，只暴露一个 #root 挂载点 | R:code:src/main.jsx | A:- | S:-
+pnpm-workspace.yaml[FV3T]: F:声明 pnpm 单包工作区并放行 esbuild 的构建脚本 | R:code:package.json | A:- | S:allowBuilds 缺 esbuild 时安装会跳过构建脚本，vite 启动直接报错
+vite.config.js[XV5T]: F:把后端 API 作为中间件挂进 Vite 开发与预览服务器，并拆分第三方 chunk | R:code:server/api.js, code:server/prod.js, code:src/main.jsx | A:- | S:开发环境不加载 server/prod.js，因此监控调度不会在 dev 下误触发；manualChunks 把 echarts/antd/react 拆开，改动业务代码才不会让用户重下整包
+
+===/<repository>/scripts/===
+calibrate-wyckoff.mjs[XA4S]: F:离线跑多标的、训练/验证分段的 Wyckoff 事件样本统计，用于选定默认阈值 | R:code:shared/wyckoff/analyzer.js, code:shared/wyckoff/eventStudy.js, code:server/data/kline.js | A:环境变量 CODES / START / END 覆盖标的与区间 | S:只输出校准参考，不写库也不改配置；结论要人工同步进 shared/wyckoff/config.js 的默认值才算生效
+
+===/<repository>/server/ai/===
+client.js[IN7S]: F:用 OpenAI 兼容 SDK 发一次 chat completion，并把 SDK 异常统一收敛成 AiError | R:code:server/ai/config.js, code:server/ai/service.js | A:chatCompletion(config, messages, {client, timeoutMs}) → {content, usage, model, finishReason}；normalizeBaseUrl | S:SDK 必须 maxRetries: 0，重试由本层控制；apiKey 为空时传 'not-needed' 占位，否则本地 Ollama 这类空 Key 端点会被 SDK 拒绝
+client.test.js[TQ4S]: F:锁定 SDK 错误映射、baseUrl 归一化与空内容处理的回归测试 | R:code:server/ai/client.js | A:- | S:通过注入 client 打桩，测试不发真实网络请求也不读真实密钥
+config.js[FC6S]: F:把 AI 模型配置存进 settings 表，并在对外视图上脱敏密钥 | R:code:server/store/repositories.js, code:server/store/crypto.js, code:server/ai/service.js | A:getEffectiveAiConfig / publicAiConfig / saveAiConfig / resolveAiConfigForTest（baseUrl, model, temperature, maxTokens, source） | S:数据库配置优先于环境变量；apiKey 落库前必须 encrypt()，未配置 APP_SECRET_KEY 时按明文退回并在启动日志告警，不能改成静默明文存储
+context.js[AA5S]: F:把行情、事件与事件研究压成给模型读的紧凑文本上下文 | R:code:shared/wyckoff/eventStudy.js, code:server/ai/prompts.js | A:buildMarketContext({...}) → {summary, text} | S:text 末尾的数据说明是模型口径的唯一来源（确认日才可见、未复权、样本可能很小），删掉这句模型会把确认日当成发生日
+context.test.js[TQ4T]: F:验证上下文包含阶段/事件/统计且近期 K 线被截断 | R:code:server/ai/context.js | A:- | S:-
+prompts.js[FA5T]: F:定义分析/生成/追问三类提示词，以及与校验器并行的策略 DSL 硬约束 | R:code:shared/strategy/validate.js, code:server/ai/service.js | A:ANALYSIS_SYSTEM / STRATEGY_SYSTEM / CHAT_SYSTEM；buildAnalysisMessages / buildStrategyMessages / buildChatMessages | S:STRATEGY_SYSTEM 里的事件名与条件类型是 validate.js 的平行契约，只改一侧会让 AI 产出可解析但校验失败的策略
+service.js[AA6S]: F:编排一次 AI 调用：取数→前复权→分析→上下文→模型→抽取并校验策略 | R:code:server/ai/client.js, code:server/ai/prompts.js, code:shared/strategy/validate.js, code:server/data/kline.js | A:analyzeMarket / generateStrategy / chatWithContext / testAiConnection / extractStrategyJson | S:这里只返回校验结果，落 draft 版本与 provenance 的动作在 server/api.js；把启用/审核逻辑写进来会造成两处状态机
+service.test.js[TQ4T]: F:锁定策略 JSON 抽取的容错与提示词约束的存在性 | R:code:server/ai/service.js, code:server/ai/prompts.js | A:- | S:-
+usage.js[AO4T]: F:包一层模型调用并把成功与失败的 token 用量写入 ai_usage | R:code:server/store/repositories.js | A:withUsage({kind, symbol, model, run}) | S:写用量失败必须吞掉异常继续返回模型结果，记账失败不能中断主流程
+usage.test.js[TQ4T]: F:验证成功与失败调用都落库、汇总只统计时间窗内 | R:code:server/ai/usage.js, code:server/store/repositories.js | A:- | S:-
+
+===/<repository>/server/===
+api.js[EN9L]: F:唯一 HTTP 入口：把 /api/* 路由到各服务，统一鉴权、参数校验与错误状态码 | R:code:server/auth.js, code:server/store/repositories.js, code:server/backtest/service.js, code:server/training/service.js, code:server/ai/service.js | A:apiMiddleware()（connect 风格中间件，供 vite.config.js 与 server/prod.js 挂载） | S:固定路由 switch 在动态正则之后，/api/backtests/quick 必须先于 /api/backtests/:id 匹配，否则 quick 会被当成 runId；query 已解析成对象，关键词要用 q.q 否则永远搜不到
+api.test.js[TQ6L]: F:用真实中间件端到端覆盖路由顺序、状态码、鉴权与各业务线的契约 | R:code:server/api.js, code:server/auth.test.js | A:- | S:上游行情通过 fetchImpl 打桩，测试不访问上交所真实接口
+auth.js[IS7T]: F:配置 APP_AUTH_TOKEN 后对所有非白名单 API 做常量时间凭据校验 | R:code:server/api.js | A:createAuthMiddleware() → null | (req,res)=>boolean；authToken / isAuthEnabled | S:未配置或 token 短于 8 字符即视为未启用并返回 null，此时只应绑定 127.0.0.1；比较必须走 timingSafeEqual，长度不同要直接 401 而不是抛错
+auth.test.js[TQ5T]: F:锁定鉴权启停条件、三种凭据来源与白名单行为 | R:code:server/auth.js | A:- | S:-
+prod.js[EO7T]: F:生产进程入口：挂 /api/* 后托管 dist/ 静态文件，并按开关启动监控调度 | R:code:server/api.js, code:server/monitor/scheduler.js, code:server/store/crypto.js | A:- | S:dist/index.html 不存在时返回 503 提示先 build；静态文件路径必须校验 startsWith(DIST) 否则可目录穿越；绑定非本机地址又未设 APP_AUTH_TOKEN 需单独告警
+sse.js[ID8M]: F:直接访问上交所与 yunhq 接口，为上层提供 ETF 份额、指数与通用 HTTP 能力 | R:code:server/data/kline.js, code:server/data/universe.js, code:server/api.js | A:fetchDay(d) / getShares(code,start,end) / getIndex / search / httpGet / stripJsonp / todayCST / addDays / diffDays / YUNHQ_BASES / MAX_RANGE_DAYS | S:上交所要求 sse.com.cn 的 Referer，浏览器无法伪造所以只能服务端代请求；份额接口按日取数，区间跨度上限 1830 天；空结果只在日期足够旧（≥4 天前）时才缓存，否则会把「尚未发布」误存成空
+
+===/<repository>/server/backtest/===
+engine.js[DB8M]: F:逐 bar 推演单标的多头策略：收盘出信号、次日开盘成交，产出成交/净值/绩效 | R:code:shared/strategy/evaluate.js, code:server/backtest/service.js, code:server/paper/service.js, code:server/monitor/check.js | A:runBacktest({bars, analysis, strategy, initialCash}) → {trades, cancelled, equity, metrics, execution, pending}；DEFAULT_EXECUTION / feeOf / buyPriceOf / sellPriceOf / sizePosition | S:只支持 fillAt=nextOpen 与只做多，其他取值直接抛错；bars 与 analysis.states 长度不等必须报错而非截断；按最小单位取整前要先吸掉浮点误差，否则会少买一档
+engine.test.js[TQ4M]: F:锁定成交口径（T+1、滑点、最低佣金、失效取消）与分批建仓的档位推进 | R:code:server/backtest/engine.js, code:test-support/fixtures.js | A:- | S:-
+service.js[AB6T]: F:执行一次已落库的回测任务：取数→前复权→分析→模拟→写回结果 | R:code:server/data/kline.js, code:server/backtest/engine.js, code:server/store/repositories.js | A:executeBacktest(runId)；strategyUsesShares(config) | S:任何异常都必须 failRun 落 status=failed 并写 error，只抛不落库会让前端永远轮询 running；份额数据只在策略引用 shareFlow 时才拉取
+sweep.js[KA6S]: F:训练段选参数、验证段复核的网格扫描，只负责排序不替人做结论 | R:code:server/backtest/engine.js, code:shared/wyckoff/analyzer.js | A:sweepBacktest({bars, strategy, grid, trainEnd, initialCash, shares})、expandGrid、setPath、rankRobust、MAX_COMBOS | S:grid 中任一路径以 wyckoff. 开头时必须逐组合重新分析，复用共享 analysis 会让每个组合套用同一份事件；组合数超上限要直接抛错，不能静默截断
+sweep.test.js[TQ4S]: F:锁定网格展开上限、训练/验证分段统计与稳健度排序 | R:code:server/backtest/sweep.js | A:- | S:-
+
+===/<repository>/server/data/===
+adjust.js[KD7S]: F:按除息日跳空把不复权日 K 换算成前复权，并从 ETF 相对指数的额外低开里识别除息 | R:code:server/data/kline.js, code:server/store/repositories.js | A:applyForwardAdjust(series, exDates) → {series, applied}；detectDividends(etfSeries, indexSeries, opts)；sliceSeries | S:每处除息比例必须只用原始数据算出、再从最新一根往前累乘；先调整会污染后续判断。detectDividends 是启发式，结果只能以 source=auto、confirmed=0 入库，人工确认后才参与复权
+adjust.test.js[TQ4S]: F:锁定前复权累乘规则与除息识别的噪声过滤 | R:code:server/data/adjust.js | A:- | S:-
+calendar.js[ID6T]: F:以上证指数日 K 的日期集合充当交易日历 | R:code:server/data/kline.js, code:server/monitor/scheduler.js | A:getCalendar(start, end) → {dates, asof} | S:日历是实时拉指数日 K 推导的，不查任何离线表；指数数据不可用时调用方必须自行降级，这里不会回退到工作日推算
+intraday.js[ID7M]: F:按周期统一提供 K 线：日线走 dayk、分钟线走 mink、周线由日线合成 | R:code:server/data/kline.js, code:server/training/service.js, code:shared/wyckoff/analyzer.js | A:TIMEFRAMES / TIMEFRAME_KEYS / timeframeOf / listTimeframes；getBars(code, timeframe, opts)；parseIntraday / toWeeklyBars / coverageHintOf | S:mink 按「根数」封顶而非日期，5 分钟及以上历史只有约 1 年且不支持翻页；weekk 端点返 503 所以周线只能合成；深市代码在该接口一律 404
+intraday.test.js[TQ5S]: F:锁定 mink 字段错位、周线聚合与周期上限的回归测试 | R:code:server/data/intraday.js | A:- | S:字段错位会让 volume 读到 close（成交量柱等高），这些用例就是防止有人改回 select 带 time 的写法
+kline.js[ID8S]: F:取不复权日 K 并带本地全量缓存，供所有需要价格的模块复用 | R:code:server/data/adjust.js, code:server/store/repositories.js, code:server/ai/service.js, code:server/backtest/service.js | A:getKline(code, start, end)；parseDayk(json)；applyAdjust(raw, dividends)；dataVersionOf(raw) | S:applyAdjust 只做纯函数换算，除息事件由调用方传入（必须是人工确认过的）；dataVersionOf 的 {adjust}:{count}:{first}:{last}:{len} 格式是回测复现的凭据，改动会让历史 run 的 dataVersion 不再可比
+kline.test.js[TQ4T]: F:锁定 dayk 解析与实时快照字段顺序 | R:code:server/data/kline.js, code:server/data/snap.js | A:- | S:-
+snap.js[ID4T]: F:拉上交所实时快照，仅作盘中辅助展示 | R:code:server/sse.js, code:server/api.js | A:parseSnap(json)；getSnap(code) | S:snap 按 select 字段位置解析，字段数少于 9 就直接报错；日频监控/回测不依赖它，不能让快照不可用阻塞主流程
+universe.js[ID5S]: F:合并上交所个股与 ETF 清单供标的选择与搜索 | R:code:server/sse.js, code:server/training/service.js | A:listUniverse / searchUniverse / listStocks / listEtfs / parseStockRows / boardOf | S:个股需分页（每页 2000 条约 2521 条），A_STOCK_CODE 为 '-' 或 DELIST_DATE 非 '-' 的行必须过滤；深市代码不在清单里且行情接口 404，所以此处只覆盖沪市
+universe.test.js[TQ4T]: F:锁定个股行过滤与板块归类 | R:code:server/data/universe.js | A:- | S:-
+
+===/<repository>/server/jobs/===
+queue.js[RW5T]: F:进程内异步任务去重启动器，避免慢任务堵塞 HTTP 响应 | R:code:server/backtest/service.js, code:server/api.js | A:startJob(id, fn) → boolean；isRunning(id) | S:同一 id 在飞时返回 false 而不是排队；任务抛错只记日志，不会回写任务状态，失败必须由任务本身落库
+
+===/<repository>/server/monitor/===
+check.js[AB7S]: F:对单个策略做一次收盘检查：结算旧单→生成新信号→双账本挂单→发通知 | R:code:server/monitor/signals.js, code:server/paper/service.js, code:server/notify/dispatch.js, code:server/backtest/engine.js | A:executeCheck({strategy, date, force, notify, fetchImpl})；planOrder({strategy, signal, acc, execution}) | S:必须先结算历史待成交订单再生成新信号，否则新单会拿到未更新的持仓；规则账本自动挂单、人工账本只入信号等确认，这是两套账本的核心差异
+check.test.js[TQ4T]: F:锁定挂单规则与检查时点 | R:code:server/monitor/check.js, code:server/monitor/scheduler.js | A:- | S:-
+scheduler.js[AW7S]: F:按策略数据依赖选择检查时点的收盘后调度循环 | R:code:server/monitor/check.js, code:server/data/calendar.js, code:server/prod.js | A:startScheduler / stopScheduler / runOnce / getSchedulerStatus / isCheckDue / shouldRunNow | S:纯价格策略 15:10 起检查、依赖份额的策略要等 18:40 并在 22:00 前重试，因为份额数据 T 日晚间才发布；开发环境（vite dev）不加载本文件，不能把自动调度挂在 api.js 里
+signals.js[DA7S]: F:把「最新交易日已确认事件 + 策略条件」转成候选信号，与回测共用同一求值器 | R:code:shared/strategy/evaluate.js, code:shared/wyckoff/analyzer.js, code:server/store/repositories.js | A:loadAnalysis({symbol,start,end,includeShares})；detectSignalsAtLatest({bars,analysis,strategy,state})；persistSignal；strategyUsesShares | S:只在最后一根 bar 判断，不复用历史事件，否则旧事件每天都会被重复当成今日信号；持仓时出场优先，避免同日既买又卖
+signals.test.js[TQ5S]: F:锁定信号生成、去重与运行状态读写 | R:code:server/monitor/signals.js, code:server/store/repositories.js | A:- | S:-
+
+===/<repository>/server/notify/===
+dispatch.js[MM6S]: F:统一消息结构并按渠道串行发送，带重试、脱敏与发送日志 | R:code:server/notify/feishu.js, code:server/notify/telegram.js, code:server/store/crypto.js, code:server/store/db.js | A:dispatch(message, opts)；sendToChannel(channel, message, opts)；createChannel / updateChannel / deleteChannel / listChannels / getChannel / publicChannel / listNotifyLog；signalMessage | S:webhookUrl / botToken / secret 落库前必须 encrypt；对外一律走 publicChannel 脱敏；编辑渠道时未填写的密钥要沿用旧值，不能因表单不显示原文而被清空
+dispatch.test.js[TQ5S]: F:锁定签名算法、消息体转义、重试与日志记录 | R:code:server/notify/dispatch.js, code:server/notify/feishu.js, code:server/notify/telegram.js | A:- | S:发送用注入的 fetchImpl 打桩，测试不发真实消息
+feishu.js[IN5T]: F:把统一消息转成飞书自定义机器人请求（text 或 interactive card）并发送 | R:code:server/notify/dispatch.js | A:type='feishu'；validateConfig / buildPayload / send / signFeishu | S:飞书即使 HTTP 200 也可能返回 code!=0，必须当成失败抛错；签名以 `${ts}\n${secret}` 为密钥对空串做 HmacSHA256 再 base64
+telegram.js[IN4T]: F:把统一消息转成 Telegram sendMessage 请求并发送 | R:code:server/notify/dispatch.js | A:type='telegram'；validateConfig / buildMessageText / endpointOf / send | S:正文必须 HTML 转义后再拼标签，且要按 4096 字节上限截断；apiBase 可配，用于代理或自建 Bot API
+
+===/<repository>/server/paper/===
+confirm.js[AB6T]: F:把候选信号转成人工账本的待成交订单，或仅标记忽略 | R:code:server/paper/service.js, code:server/monitor/check.js, code:server/store/repositories.js | A:confirmSignal({signalId, strategyId})；ignoreSignal({signalId, strategyId})；manualPositionOf(strategyId, symbol) | S:条件已不满足（已持仓或无失效位）时仍要把信号标记为 confirmed，否则它会一直出现在待确认列表里；只有 candidate 能改状态
+confirm.test.js[TQ5S]: F:锁定确认/忽略的幂等、跨策略拒绝与持仓不变 | R:code:server/paper/confirm.js | A:- | S:-
+service.js[DB8M]: F:用 SQLite 持久化双账本模拟盘，并按与回测一致的口径结算待成交订单 | R:code:server/backtest/engine.js, code:server/store/db.js, code:shared/wyckoff/analyzer.js | A:LEDGERS；getAccount / ensureAccount / createPendingOrder / listOrders / listTrades / settleOrders / getPaperSummary | S:rule 与 manual 两个账本必须独立记账，同一策略同账本由唯一约束保证唯一；落后超过 maxLagBars 的订单要标 missed 而不是按旧价补成交；T+1 靠「批次开始时 sellableUnits = units」实现，新买入的份额本轮不可卖
+service.test.js[TQ5M]: F:锁定成交口径、T+1、失效取消与双账本隔离 | R:code:server/paper/service.js, code:server/backtest/engine.js | A:- | S:-
+
+===/<repository>/src/hooks/===
+useContextMenuAdvance.js[UK7M]: F:按下即推进一根、按住超时转连发的训练推进钩子 | R:code:src/training.jsx, code:src/components/KeyDiagnostics.jsx | A:useContextMenuAdvance({onStep, enabled, onHoldingChange, targetRef, binding})；isContextMenuKey / matchesBinding / loadBinding / saveBinding；LONG_PRESS_MS / REPEAT_INTERVAL_MS / MAX_REPEAT_STEPS | S:必须在 keydown 时立即前进而不能等 keyup，部分键盘/驱动在菜单键上不发 keyup，等 keyup 会导致单击完全无反应；系统按键 repeat 要忽略，连发只由定时器负责；MAX_REPEAT_STEPS 是防不发 keyup 的键盘一路冲到末尾的安全阀
+useContextMenuAdvance.test.js[TQ4T]: F:锁定推进键识别、自定义键位持久化与连发安全上限 | R:code:src/hooks/useContextMenuAdvance.js | A:isContextMenuKey / matchesBinding / loadBinding / saveBinding；LONG_PRESS_MS / REPEAT_INTERVAL_MS / MAX_REPEAT_STEPS | S:-
+
+===/<repository>/server/store/===
+crypto.js[PS7T]: F:用 APP_SECRET_KEY 派生的 AES-256-GCM 密钥保护落库的敏感字段，无密钥时明示降级 | R:code:server/ai/config.js, code:server/notify/dispatch.js, code:server/prod.js | A:hasEncryptionKey / encrypt / decrypt / isEncrypted / reportSecurityStatus | S:无密钥时 encrypt 返回 null 由调用方退回明文，不能在此静默假装加密；解密要兼容历史明文并返回空串而非抛错；密钥短于 8 字符视为未配置
+crypto.test.js[TQ4T]: F:锁定加密可逆、前缀兼容、密钥更换与未配置时的降级行为 | R:code:server/store/crypto.js | A:- | S:-
+db.js[PC7T]: F:用 Node 内置 node:sqlite 打开库并保证 schema 与补列迁移一次到位 | R:code:server/store/schema.sql, code:server/store/migrate.js | A:openDatabase(file)；getDb()；closeDb() | S:使用 node:sqlite 因此要求 Node ≥ 22.5，不得引入原生依赖；单例由 DATA_DIR 决定数据位置，测试要用 openDatabase(':memory:') 而不是 getDb
+db.test.js[TQ4T]: F:验证 schema 可建、唯一约束生效与双账本可并存 | R:code:server/store/db.js, code:server/store/schema.sql | A:- | S:-
+migrate.js[PC6T]: F:为已存在的旧库补上 CREATE TABLE IF NOT EXISTS 不会新增的列 | R:code:server/store/schema.sql, code:server/store/db.js | A:migrate(db) → string[]；DB_FILE | S:新增列必须同时写进 COLUMNS 清单，否则旧库一直缺列而新库看起来正常；表不存在时要跳过，不能抛错中断启动
+migrate.test.js[TQ4T]: F:锁定补列幂等与空库不报错 | R:code:server/store/migrate.js | A:- | S:-
+repositories.js[DB8L]: F:所有 SQLite 读写的唯一出口，在边界上做 JSON 序列化与字段映射 | R:code:server/store/db.js, code:server/store/schema.sql, code:server/api.js, code:server/paper/service.js | A:策略/版本/run/signal/settings/dividend/ai_usage/state 读写函数；createRun / finishRun / failRun / setRunProgress；训练会话系列；normalizeUserName | S:版本内容不可变，setStrategyVersionStatus 只能改 status/validation；同一策略只能有一个 active 版本，提升时先把旧 active 归档；删除策略要同时清 strategy_versions，否则孤儿版本会干扰 nextVersion
+repositories.test.js[TQ5S]: F:锁定版本不可变与 active 唯一、任务状态流转、信号去重 | R:code:server/store/repositories.js | A:- | S:-
+schema.sql[PD8M]: F:声明全库表结构、索引与关键唯一约束 | R:code:server/store/db.js, code:server/store/migrate.js, code:server/store/repositories.js | A:- | S:signals 的 UNIQUE(strategy_id, symbol, range_id, event_type, occurred_at, detected_at, action) 是重复检查不重复入库的唯一保障；全表用 IF NOT EXISTS，给旧表加列必须同时改 migrate.js 的 COLUMNS
+training.test.js[TQ5S]: F:锁定训练会话的用户隔离、游标推进与成交联动 | R:code:server/store/repositories.js | A:- | S:-
+
+===/<repository>/server/training/===
+service.js[DA7M]: F:驱动人工模拟训练的推进与下单，并保证任何响应都不越过游标 | R:code:shared/training/engine.js, code:server/store/repositories.js, code:server/data/intraday.js | A:createSession / getSessionState / getVisibleBars / advance / placeTrade / listTrades / getSessionDetail / finishSession / removeSession / listSessions；INITIAL_VISIBLE_BARS | S:advance 只能返回新增的 bars（分钟线可达 12000 根，全量返回会拖死前端）；getSessionDetail 返回全部 bars，只允许用于回看；默认仓位是买入时的现金比例
+
+===/<repository>/shared/===
+indicators.js[KC6M]: F:前后端共用的纯函数指标库，空值处返回 null 而非 0 | R:code:shared/wyckoff/features.js, code:shared/wyckoff/structure.js | A:sma / ema / atr / trueRange / stddev / zscore / rollingMax / rollingMin / pctChange / sum / rsi / macd / lastValue / firstValue | S:数据不足 period 根时输出 null，绝不能补 0，否则下游 zscore 与事件判定会被伪造的低值触发；ATR 用 Wilder 平滑，与常见 ATR(14) 口径一致
+indicators.test.js[TQ5T]: F:锁定指标公式与空值/边界处理 | R:code:shared/indicators.js | A:- | S:-
+
+===/<repository>/shared/strategy/===
+evaluate.js[DB8M]: F:在 analyzer 的状态/事件上求值策略条件树，回测、监控与前端共用同一套语义 | R:code:shared/strategy/validate.js, code:shared/wyckoff/analyzer.js, code:server/backtest/engine.js, code:server/monitor/signals.js | A:match(node, ctx)；compileStrategy(strategy) → {entry, exit, stopLevel}；latestEvent；stopLevelFor | S:事件匹配按 detectedIndex（确认日）而不是 occurredIndex，用发生日会引入未来函数；shareFlow 的 cumulativeDays 仅作文档，真实累计窗口由 analyzer 的 shareFlow.cumulativeDays 决定
+validate.js[DQ7M]: F:AI 生成、回测入口与保存前的统一策略校验，错误以中文字符串数组返回 | R:code:shared/wyckoff/config.js, code:shared/strategy/evaluate.js, code:server/ai/prompts.js | A:validateStrategyConfig(config) → string[]；EVENT_TYPES / PHASES | S:riskBased 仓位若 exit 里没有 stopLoss 必须报错；一个条件节点只能含一种条件键；scaled 仓位的 tiers pct 之和不得超过 1
+validate.test.js[TQ4T]: F:锁定合法策略通过校验与各类非法配置被拒 | R:code:shared/strategy/validate.js | A:- | S:-
+
+===/<repository>/shared/training/===
+engine.js[DB7S]: F:人工训练的纯函数规则：按比例买卖、按 100 份取整、算账户快照与成绩单 | R:code:server/training/service.js, code:src/components/RatioButtons.jsx | A:LOT_SIZE / RATIO_PRESETS / normalizeRatio / qtyForBuy / qtyForSell / applyBuy / applySell / snapshotOf / visibleSlice / summarizeSession | S:成交价用当前 bar 收盘价且不计费用与滑点（这是与回测的口径差异，不是遗漏）；按比例卖出不足一手时要至少卖一手，否则小额持仓永远卖不掉
+engine.test.js[TQ5M]: F:锁定比例买卖取整、成本价与成绩单口径 | R:code:shared/training/engine.js | A:- | S:-
+
+===/<repository>/shared/wyckoff/===
+analyzer.js[KB9L]: F:流式 Wyckoff 分析器：逐 bar 推进并只吐已确认信息，供回测、事件研究、监控与 AI 共用 | R:code:shared/wyckoff/config.js, code:shared/wyckoff/features.js, code:shared/wyckoff/structure.js, code:shared/indicators.js, code:server/backtest/engine.js | A:analyzeWyckoff(bars, userConfig, {shares}) → {bars, config, features, pivots, ranges, events, states, weekly, share}；seriesToBars；computeShareFlow | S:每个事件同时带 occurredIndex（价格发生日）与 detectedIndex（确认日），下游一律只能用 detectedIndex；周线事件按 detectedDate <= 当日 过滤，否则本周未收盘就会泄漏未来数据
+analyzer.test.js[TQ5S]: F:锁定吸筹/派发场景的事件链与无未来函数性质 | R:code:shared/wyckoff/analyzer.js, code:test-support/fixtures.js | A:- | S:截断未来数据后过去信号必须完全不变，这条用例是未来函数的总闸
+config.js[FC7T]: F:定义 Wyckoff 引擎的默认阈值与用户配置深合并规则 | R:code:shared/wyckoff/analyzer.js, code:shared/strategy/validate.js, code:src/wyckoffParams.js | A:ENGINE_VERSION / DEFAULT_CONFIG / mergeConfig / validateConfig | S:显式 undefined 不得覆盖默认值，否则调用方用 { context: cfg.context } 拼接时会静默清空子项；默认值来自 scripts/calibrate-wyckoff.mjs 的实测校准，改阈值需同步 docs/wyckoff-calibration-2026-11-19.md
+config.test.js[TQ4T]: F:锁定默认值合并与校验边界 | R:code:shared/wyckoff/config.js | A:- | S:-
+eventStudy.js[KA6T]: F:统计事件确认后的前瞻收益与 MFE/MAE，用于校准阈值而非自动择优 | R:code:shared/wyckoff/analyzer.js, code:shared/wyckoff/recommend.js, code:server/ai/context.js | A:eventStudy(bars, events, {horizons, types, slippageBps}) → {horizons, rows, summary}；STUDY_EVENT_TYPES | S:入场点固定为 detectedIndex+1 那根的开盘价，用 occurredIndex 会引入未来函数；样本量很小是常态，结论必须带不确定性说明
+eventStudy.test.js[TQ4T]: F:锁定事件研究的入场点、期限与汇总统计 | R:code:shared/wyckoff/eventStudy.js, code:test-support/fixtures.js | A:- | S:-
+features.js[KB6T]: F:算 L1 量价基础特征：ATR、量能 Z/均线、振幅、收盘位置、价格进展与努力/结果分类 | R:code:shared/indicators.js, code:shared/wyckoff/config.js, code:shared/wyckoff/analyzer.js | A:computeFeatures(bars, userConfig)；classifyEffort | S:高/低量 Z 阈值只影响 effortResult 标签，不直接产生事件；改它不会改变事件输出，别误以为能减少信号
+recommend.js[KA8M]: F:用事件研究历史样本给每组参数打分并给出建议阈值，但绝不自动改用户参数 | R:code:shared/wyckoff/analyzer.js, code:shared/wyckoff/eventStudy.js, code:server/api.js, code:src/components/ParamSuggestPanel.jsx | A:suggestWyckoffParams({...}) → {groups, changes, recommended, emptyGroups, noGainGroups}；RECOMMEND_GROUPS / ENTRY_TYPES / scoreOf / segmentMetrics / expandAxes / defaultTrainEnd / MAX_GROUP_COMBOS / DEFAULT_MIN_SAMPLES / DEFAULT_MIN_GAIN | S:评分必须做 n/(n+8) 小样本收缩并乘方向符号（出场类事件取反向），否则 2 个样本 +8% 会被当成最优；训练段样本要求持有窗口也在段内，否则跨段泄漏
+recommend.test.js[TQ5S]: F:锁定收缩打分、分段切分与最小增益门槛 | R:code:shared/wyckoff/recommend.js | A:- | S:-
+structure.js[KA7M]: F:提供 L2 市场结构：ATR ZigZag 摆动点、区间方向推断与周线背景/事件 | R:code:shared/indicators.js, code:shared/wyckoff/config.js, code:shared/wyckoff/analyzer.js | A:createPivotTracker(bars, atrArr, cfg)；inferRangeSide；weekStartOf；buildWeeklyBars；weeklyEvents；weeklyContext | S:pivot 必须等反向走动超过阈值且等待 confirmBars 才确认，所以 detectedIndex 一定晚于极值点索引，这是无未来函数的前提；周线背景只使用 weekEnd <= 当日 的最近一根完整周
+weekly.test.js[TQ5S]: F:锁定周线聚合与 as-of 周线背景/事件过滤 | R:code:shared/wyckoff/structure.js, code:shared/wyckoff/analyzer.js | A:- | S:-
+
+===/<repository>/src/===
+ai.jsx[UA7L]: F:AI 助手页：维护模型配置/用量，串联分析→生成策略→回测→启用草稿版本 | R:code:src/api.js, code:src/researchChart.js, code:src/components/EChart.jsx, code:server/api.js | A:- | S:原始密钥输入框始终从空值开始，留空即沿用旧值，清空需显式调清除接口，否则一次保存就把密钥洗掉；回测优先打版本接口，让结果绑定版本号
+api.js[EN5T]: F:同源调用 /api/* 并统一处理访问令牌与错误消息 | R:code:server/auth.js, code:server/api.js | A:api(path, params)；postApi / putApi / deleteApi；getAuthToken / setAuthToken | S:401 只弹一次令牌输入，避免每个请求都弹窗；错误优先透传后端 error 文案
+chart.js[UK6M]: F:把 ETF 份额与指数序列归到统一日期轴并生成叠加图表配置 | R:code:src/main.jsx, code:src/indices.js | A:prepare({shares,index}) / computeStats / buildOption / echarts | S:缺失交易日必须保留为 null 而不是 0，否则曲线会掉到 0；份额日变化要跳过与上一根间隔超过 10 天的断点，不要画出不连续后的假尖峰
+indices.js[UL4T]: F:提供可叠加的指数代码到名称的映射 | R:code:src/main.jsx, code:src/chart.js | A:INDICES / DEFAULT_INDEX / indexName | S:未知代码要回退为「指数 <code>」而不是 undefined，因为用户可手输任意 6 位代码
+main.jsx[EV8L]: F:前端入口与页面切换：行情查看为默认页，其余页面按需 lazy 加载 | R:code:src/api.js, code:src/chart.js, code:src/research.jsx, code:src/training.jsx, code:src/indices.js | A:- | S:收藏与上次查询存在 localStorage，无账号体系也不同步；区间必须在发请求前截到 1826 天并回写输入框，否则界面显示的范围与实际请求不一致
+monitor.jsx[UA6L]: F:监控页：选择策略、手动检查、结算待成交、确认/忽略信号、维护通知渠道 | R:code:src/api.js, code:src/components/EventInfo.jsx, code:server/api.js, code:server/monitor/check.js | A:- | S:编辑渠道时密钥输入框故意留空，依赖后端沿用旧值；若改成回填明文，脱敏就失效且一次保存就把密钥洗掉
+research.jsx[UA8L]: F:策略研究页：搜标的、调 Wyckoff 参数、识别事件、看事件研究、跑扫描与回测 | R:code:src/researchChart.js, code:src/wyckoffParams.js, code:src/components/ParamSuggestPanel.jsx, code:src/components/SweepPanel.jsx, code:src/components/DividendPanel.jsx | A:- | S:回测前必须校验 researchMatches，参数或区间变了要先重跑识别，否则会用旧事件配新参数得出错果
+researchChart.js[UK6M]: F:生成 K 线+事件 marker+区间框+买卖点图，以及回测净值/回撤图 | R:code:src/wyckoffGlossary.js, code:src/components/EChart.jsx, code:src/research.jsx | A:buildResearchOption({bars, events, ranges, trades})；buildEquityOption(equity)；EVENT_TYPES / EVENT_COLORS / echarts | S:事件 marker 必须用 detectedDate（确认日）而不能用 occurredDate，用发生日会让图表看起来能提前知道事件
+strategies.jsx[UA6M]: F:策略管理页：列表、启停、版本校验/启用与回测记录 | R:code:src/api.js, code:server/store/repositories.js, code:server/api.js | A:- | S:启用某版本会同步策略当前配置并开监控，所以操作后必须同时刷新抽屉里的策略对象，否则界面仍显示未启用
+style.css[US4M]: F:全局样式与颜色变量（含涨跌、指数、主色） | R:code:src/main.jsx, code:src/chart.js, code:src/researchChart.js | A:- | S:图表从 CSS 变量读色（--up/--down/--accent/--idx），改色只能改这里；若直接写死在图表 option 里会出现两套色板
+training.jsx[UA7L]: F:人工模拟训练页：选标的/周期/起始日建会话，按方向键逐根揭示，按比例买卖并保存复盘 | R:code:src/trainingChart.js, code:src/hooks/useContextMenuAdvance.js, code:src/components/RatioButtons.jsx, code:src/components/KeyDiagnostics.jsx, code:server/training/service.js | A:- | S:推进必须单飞+累加排空（pendingRef/pump），并发发请求会让服务端游标与前端 bars 错序；用户名只用于取数隔离无鉴权，不能当权限用
+trainingChart.js[UK6M]: F:生成训练页 K 线+成交量+买卖点图，并画成本线 | R:code:src/components/EChart.jsx, code:src/training.jsx | A:buildTrainingOption({bars, trades, avgCost}) | S:只能拿已推进的 bars 画图，传入全序列就等于把未来数据交给用户
+wyckoffGlossary.js[UL4T]: F:集中维护每个 Wyckoff 事件的中文释义与使用建议，供页面浮层展示 | R:code:shared/wyckoff/analyzer.js, code:src/components/EventInfo.jsx | A:EVENT_DOCS / SIDE_TEXT / EVENT_TYPES_DOC / eventDoc(type) | S:文案里的识别条件是从 analyzer 抄过来的手工副本，改阈值实现时必须同步改这里，否则页面会告诉用户一套已经不成立的规则
+wyckoffParams.js[UC4S]: F:在扁平参数面板与嵌套 Wyckoff 配置之间做双向转换，并给每项参数中文释义 | R:code:shared/wyckoff/config.js, code:src/research.jsx, code:src/components/ParamSuggestPanel.jsx | A:PARAM_GROUPS / PARAM_ITEMS / defaultParams / buildWyckoffConfig / flattenConfig / isParamChanged | S:只认 PARAM_ITEMS 里的路径，未列入的嵌套字段会在 flatten/build 时被静默丢弃；因此新增可调参数必须同时加进 PARAM_GROUPS
+
+===/<repository>/src/components/===
+DividendPanel.jsx[UA5S]: F:研究页的除息事件管理：自动识别→人工确认→才参与前复权 | R:code:src/research.jsx, code:server/api.js, code:server/data/adjust.js | A:DividendPanel({code, onChanged}) | S:自动识别只是启发式候选，未确认的记录绝不能静默参与复权，否则会把真实利空当成除息
+EChart.jsx[UG4T]: F:通用 ECharts 容器，按 option 全量替换并暴露实例供高频追加 | R:code:src/researchChart.js, code:src/training.jsx | A:EChart({option, height}, ref) | S:训练页靠 ref 拿到实例后自己 setOption 以保留缩放状态，不要让本组件用 replaceMerge 盖掉
+EventInfo.jsx[UA4T]: F:渲染事件标签旁的可点击解释浮层 | R:code:src/wyckoffGlossary.js, code:src/researchChart.js | A:EventInfo / EventInfoText / EventDocContent | S:释义文案是与 analyzer 实际识别条件同步的手工文本，改阈值时必须一起改 wyckoffGlossary.js
+KeyDiagnostics.jsx[UX4M]: F:把每次按键的原始字段摊开，用于诊断推进键能否被识别 | R:code:src/hooks/useContextMenuAdvance.js, code:src/training.jsx | A:KeyDiagnostics({open, binding, onBindingChange}) | S:只读 window 事件不改训练状态；它存在的理由是个别键盘只发 keydown 不发 keyup，白名单覆盖不到
+ParamSuggestPanel.jsx[UA5M]: F:参数推荐面板：展示分组建议与样本量，套用需用户手动点按钮 | R:code:shared/wyckoff/recommend.js, code:src/wyckoffParams.js, code:src/research.jsx | A:ParamSuggestPanel({code, range, wyckoff, onApply, disabled}) | S:必须把 emptyGroups / noGainGroups 分开呈现，否则用户会把「样本不足」误读成「参数已最优」
+RatioButtons.jsx[UG4S]: F:训练页的买卖比例按钮组，点一下即按该比例成交 | R:code:shared/training/engine.js, code:src/training.jsx | A:RatioButtons({side, onExec, positionPct, disabled, disableReason})；ratioLabel | S:做成按钮而非下拉是为了不打断训练节奏，改回下拉会明显拖慢操作
+RatioSelect.jsx[UZ1T]: F:已被 RatioButtons 取代的空占位，保留以免旧引用报错 | R:code:src/components/RatioButtons.jsx | A:- | S:全项目零引用，可安全删除；保留唯一原因是避免外部旧分支的 import 直接崩
+SweepPanel.jsx[UA5S]: F:参数扫描面板：训练段选参、验证段检验，只排序不替人择优 | R:code:server/backtest/sweep.js, code:src/research.jsx | A:SweepPanel({code, range, buildStrategyConfig, initialCash})；SWEEP_AXES | S:扫描轴限定在最影响结果的几项，否则组合数会指数爆炸并触发后端上限
+
+===/<repository>/test-support/===
+fixtures.js[TQ4T]: F:提供合成行情，让 Wyckoff 事件链测试可重复且不依赖外部接口 | R:code:shared/wyckoff/analyzer.test.js, code:shared/wyckoff/eventStudy.test.js | A:dateAt / mk / WYCKOFF_TEST_CONFIG / accumulationBars / distributionBars | S:合成数据的 ATR/量能尺度是刻意调过的，改价格或成交量数值会让 analyzer.test.js 的事件数量断言集体失效
