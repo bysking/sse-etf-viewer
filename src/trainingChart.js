@@ -84,7 +84,8 @@ export function buildTrainingOption({ bars = [], trades = [], avgCost = 0 } = {}
     })
   }
 
-  // 默认显示尾部 180 根，避免分钟线挤成一团
+  // 默认显示尾部 180 根，避免分钟线挤成一团。
+  // 这只是首帧的默认值：之后每推进一根，training.jsx 会按「可见根数不变」复写窗口。
   const startPct = bars.length > 180 ? Math.max(0, 100 - (180 / bars.length) * 100) : 0
 
   return {
@@ -182,6 +183,8 @@ export function buildTrainingOption({ bars = [], trades = [], avgCost = 0 } = {}
       },
     ],
     dataZoom: [
+      // start/end 只是首帧的默认值：真正下发窗口由 training.jsx 按「可见根数不变」复写，
+      // 否则每推进一根百分比语义就变了，缩放会被视觉性重置
       { type: 'inside', xAxisIndex: [0, 1], start: startPct, end: 100 },
       {
         type: 'slider',

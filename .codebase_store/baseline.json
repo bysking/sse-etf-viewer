@@ -462,9 +462,9 @@
       "mtimeMs": 1795104232726.2698
     },
     "src/components/EChart.jsx": {
-      "sha": "f5c2136c062bdd9d60c2862c58238a3c113c89e8e690a904a8452a5c17f11927",
-      "size": 1085,
-      "mtimeMs": 1795348417885.9363
+      "sha": "a1c282740a47afbfba4afe722b8c4d5582615cd8dc94fe5600169b27e05d30ac",
+      "size": 1516,
+      "mtimeMs": 1796739238652.2104
     },
     "src/components/EventInfo.jsx": {
       "sha": "e476c140ea87e4bd9b0c56da917d0dfdc1dfd5ae578844788db427849cfd6c59",
@@ -542,14 +542,14 @@
       "mtimeMs": 1796738619856.1194
     },
     "src/training.jsx": {
-      "sha": "cb24f9319d00407082fd82f3b020ac00b868f31fc4abe2f2ff1aeb9bb8dd24a9",
-      "size": 39476,
-      "mtimeMs": 1796738480686.9146
+      "sha": "fabb98962f2c4c0c2d4b998cd4a129ea8919d59e65c2e62278e4ad6f6cefa9aa",
+      "size": 39931,
+      "mtimeMs": 1796739292312.778
     },
     "src/trainingChart.js": {
-      "sha": "a6b3960e57850bf2e79685e5372683843163c4564e93f3b81d3c159f0910b1f5",
-      "size": 8717,
-      "mtimeMs": 1796737984380.0078
+      "sha": "ff549f231a102e80b37ea6d6bfdbdb60a221821366f0a2fd31a68943c5d6df0b",
+      "size": 9041,
+      "mtimeMs": 1796739614953.167
     },
     "src/wyckoffGlossary.js": {
       "sha": "c8a1fe89c1089c6ee4795c072a713add28b0ab33a176efe5fd144a3838aa1ad2",
@@ -585,6 +585,16 @@
       "sha": "570e5efe3b9b89c109d556eb34cc07e10531dbf97cd20b2105ec125c4bb7f070",
       "size": 6782,
       "mtimeMs": 1796738660224.6863
+    },
+    "src/trainingZoom.js": {
+      "sha": "46465dcdafeaab12a6cf61f1e4fa3c3c0ea8e969774dbcbdb2be4da7184b6594",
+      "size": 3571,
+      "mtimeMs": 1796739588739.1785
+    },
+    "src/trainingZoom.test.js": {
+      "sha": "1de0680e581219736864986f9273f5362aa2116b931f4941b7ad923cf35443a2",
+      "size": 4615,
+      "mtimeMs": 1796739603345.5396
     }
   },
   "entries": {
@@ -672,7 +682,7 @@
     "src/api.js": "7014e0d5801f8dafc99825f8b189be33ee70908aac652c1c4d0f691cbadbfabf",
     "src/chart.js": "dcc306c2e30c4e458d64c1cd7d2122a1d32ac508f32d3b87882b32b470f82efc",
     "src/components/DividendPanel.jsx": "e95e146385bd8c01a0494bb45aef825d5b832781025f4cba4ceb3512e4576bac",
-    "src/components/EChart.jsx": "bec60cb176aa79f0155cb9578163ed7f7f4b906d8a71905f2358ced57848db73",
+    "src/components/EChart.jsx": "e95d1943a5a6074edabead4341e33db110464ac9f1e428ff795eb5e83d120302",
     "src/components/EventInfo.jsx": "6a0ebeeda31b984ef18b5c0e583b5049c0116e47b4c38b640d880b0d7cc785eb",
     "src/components/KeyDiagnostics.jsx": "56929105bc81df9781b283e1a271aa06cbab88695fa7ac2364dc4eed58cbdf84",
     "src/components/ParamSuggestPanel.jsx": "b1f4b1590139544cae2647095bb82c6b950a2ee172c438680af03678ec9b284b",
@@ -687,15 +697,17 @@
     "src/researchChart.js": "1c02d35e2803e368d8d7d3acc8f01db5e289b052af84389a995e8711807fa014",
     "src/strategies.jsx": "7e9ba8fb63d086782a42b7e1a1b9a5ed1014e723db16cc8007ca26156bbf04f8",
     "src/style.css": "d3659a8170ea24c3ed62c452a13aad03e43f07e2a108791bb999217fc7a064ba",
-    "src/training.jsx": "4b15dea73fe47ba954723abde496252b7876fa0e5b9b8e3be47864667063a875",
-    "src/trainingChart.js": "d9abc793a1993cac7f86481f2eb4d0ce6d236970c430bd7fe7221e728dfc1251",
+    "src/training.jsx": "8a5a623563b43baceaf515894844f60a81d7f6753b343744f49710a0c24229ad",
+    "src/trainingChart.js": "cc47e28d98d0234c775224e7300dcb5a89223d0476389ba1b52d366952c33d75",
     "src/wyckoffGlossary.js": "9bebd6520ad79808949766120635ab8fb3b8b27510141204ade02f8b616666f8",
     "src/wyckoffParams.js": "f1cfd0f843b981610a6d655dbb70e4ebce9f66dc9be8a4d73180f03f67e8a294",
     "test-support/fixtures.js": "d1bc49cf6c3d8b141d1bd3a81fa0094a6d2d988bf50e6a1f388fc9911801b308",
     "vite.config.js": "23dfa42cfb914a600f899c2a6a7f36fea7ce7db41aa069a69ac9ecde287bd863",
     "src/components/ChartContextMenu.jsx": "b410d0fd9e5e00146397f87de499f530c6aa23724970973544ca218d94e5fe0d",
     "src/trainingMenu.js": "da091650a2d92de8c4fb2003382c0488292ec0e0c86c5b0a9e2e2e966707456d",
-    "src/trainingMenu.test.js": "dae906bf5bf5aac2bd351def7b870dee2a5898f669aae2e3a241a71214697b58"
+    "src/trainingMenu.test.js": "dae906bf5bf5aac2bd351def7b870dee2a5898f669aae2e3a241a71214697b58",
+    "src/trainingZoom.js": "9af5833efcbc28d64b949be8c997d5d58e7314e0611639d9c98b253e8ee861e5",
+    "src/trainingZoom.test.js": "6b1f40a7bbb0dd9c23a6c146c447f98f62ee612f12c0d0eb9f4c2c5d879f6a58"
   },
   "source": {
     "AGENTS.md": "indexed",
@@ -814,7 +826,9 @@
     "vite.config.js": "indexed",
     "src/components/ChartContextMenu.jsx": "indexed",
     "src/trainingMenu.js": "indexed",
-    "src/trainingMenu.test.js": "indexed"
+    "src/trainingMenu.test.js": "indexed",
+    "src/trainingZoom.js": "indexed",
+    "src/trainingZoom.test.js": "indexed"
   },
-  "updatedAt": "2026-12-08T14:09:18.231Z"
+  "updatedAt": "2026-12-08T14:21:33.842Z"
 }

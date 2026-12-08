@@ -45,6 +45,7 @@ import { KeyDiagnostics } from './components/KeyDiagnostics.jsx'
 import { RatioButtons, ratioLabel } from './components/RatioButtons.jsx'
 import { ChartContextMenu } from './components/ChartContextMenu.jsx'
 import { resolveChartHit, buildTradeMenuItems, LATEST_ONLY_REASON } from './trainingMenu.js'
+import { readZoomWindow, zoomPercentFor } from './trainingZoom.js'
 
 const { Title, Text } = Typography
 
@@ -491,16 +492,20 @@ export function TrainingPage() {
   useEffect(() => {
     const inst = chartRef.current
     if (!inst) return
-    // bars 追加时保留用户的缩放状态，避免每次推进都跳回尾部
+    // 缩放保持：先读当前窗口的「可见根数 + 距右端根数」，再用同样的根数算出新的百分比。
+    // 必须在这里读（setOption 之前），因为一旦下发 option，实例上的窗口就被替换掉了。
+    const total = chartOption.series?.[0]?.data?.length || 0
+    const win = readZoomWindow(inst.getModel?.()?.getComponent?.('dataZoom'), total)
     const prev = chartOptionRef.current
-    const sameTimes = prev && prev.series?.[0]?.data?.length <= (chartOption.series?.[0]?.data?.length || 0)
-    if (sameTimes && prev) {
-      const dz = inst.getOption?.()?.dataZoom?.[0]
+    if (prev) {
+      // 只追加、不重建：用 replaceMerge 只换 series，保住网格与其他组件状态
       inst.setOption(chartOption, { replaceMerge: ['series'] })
-      if (dz) inst.dispatchAction({ type: 'dataZoom', start: dz.start, end: dz.end })
     } else {
       inst.setOption(chartOption, true)
     }
+    // 回写下发后的窗口；bars 变多时可见根数不变，缩放看起来就没被重置
+    const pct = zoomPercentFor(win, total)
+    inst.dispatchAction({ type: 'dataZoom', start: pct.start, end: pct.end })
     chartOptionRef.current = chartOption
   }, [chartOption])
 
@@ -910,7 +915,7 @@ export function TrainingPage() {
                 onMouseMove={onChartMouseMove}
                 onMouseLeave={onChartMouseLeave}
               >
-                <EChart ref={chartRef} option={chartOption} height={520} />
+                <EChart ref={chartRef} option={chartOption} height={520} autoUpdate={false} />
                 {hoverBar && bars[hoverBar.index] && !ctxMenu && (
                   <div className="chart-hover">
                     <b>{String(bars[hoverBar.index].ts).slice(-11)}</b>
