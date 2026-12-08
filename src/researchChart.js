@@ -50,6 +50,11 @@ export const EVENT_COLORS = {
 /** 事件 marker 使用的日期：确认日（detectedDate），避免用发生日造成“提前知道”的错觉 */
 const markerDate = (e) => e.detectedDate || e.occurredDate
 
+// 买卖箭头不画在成交价上（回测成交价接近当根收盘，会压在 K 线实体上），
+// 改为吸附到影线外侧：买入挂最低价下方、卖出挂最高价上方，用像素偏移留出空隙。
+const TRADE_MARK_SIZE = 11
+const TRADE_MARK_OFFSET = TRADE_MARK_SIZE / 2 + 4
+
 export function buildResearchOption({ bars = [], events = [], ranges = [], trades = [] } = {}) {
   const dates = bars.map((b) => b[0])
   const byDate = new Map(bars.map((b) => [b[0], b]))
@@ -102,8 +107,27 @@ export function buildResearchOption({ bars = [], events = [], ranges = [], trade
       ]
     })
 
-  const buys = (trades || []).filter((t) => t.side === 'buy' && dates.includes(t.date))
-  const sells = (trades || []).filter((t) => t.side === 'sell' && dates.includes(t.date))
+  const buys = (trades || []).filter((t) => t.side === 'buy' && byDate.has(t.date))
+  const sells = (trades || []).filter((t) => t.side === 'sell' && byDate.has(t.date))
+
+  // 同一根 bar 有多笔成交时按根数横向散开，避免几个箭头完全叠在一起
+  const tradeMarks = (list, atLow) => {
+    const counts = new Map()
+    for (const t of list) counts.set(t.date, (counts.get(t.date) || 0) + 1)
+    const seen = new Map()
+    return list.map((t) => {
+      const bar = byDate.get(t.date)
+      const n = counts.get(t.date) || 1
+      const k = seen.get(t.date) || 0
+      seen.set(t.date, k + 1)
+      // bars 结构是 [date, open, high, low, close, volume]
+      const anchor = atLow ? bar[3] ?? bar[4] : bar[2] ?? bar[4]
+      return {
+        value: [t.date, +anchor],
+        symbolOffset: [(k - (n - 1) / 2) * (TRADE_MARK_SIZE + 3), atLow ? TRADE_MARK_OFFSET : -TRADE_MARK_OFFSET],
+      }
+    })
+  }
 
   return {
     animation: false,
@@ -181,6 +205,10 @@ export function buildResearchOption({ bars = [], events = [], ranges = [], trade
         nameTextStyle: { color: muted, align: 'left' },
         axisLabel: { color: muted },
         splitLine: { lineStyle: { color: line } },
+        // 上下留 6% 余量，给挂在最低价/最高价外侧的买卖箭头腾出空间，
+        // 否则贴边的箭头会被网格裁掉或压到价格轴标签上
+        min: (v) => (v.min === v.max ? v.min - 1 : v.min - (v.max - v.min) * 0.06),
+        max: (v) => (v.min === v.max ? v.max + 1 : v.max + (v.max - v.min) * 0.06),
       },
       {
         type: 'value',
@@ -220,11 +248,11 @@ export function buildResearchOption({ bars = [], events = [], ranges = [], trade
         xAxisIndex: 0,
         yAxisIndex: 0,
         symbol: 'triangle',
-        symbolSize: 11,
+        symbolSize: TRADE_MARK_SIZE,
         itemStyle: { color: UP },
-        data: buys.map((t) => [t.date, +t.price]),
+        data: tradeMarks(buys, true),
+        clip: false,
         z: 10,
-        tooltip: { formatter: (p) => `买入 ${p.data[1]?.toFixed?.(2) ?? p.data[1]}` },
       },
       {
         name: '卖出',
@@ -233,9 +261,10 @@ export function buildResearchOption({ bars = [], events = [], ranges = [], trade
         yAxisIndex: 0,
         symbol: 'triangle',
         symbolRotate: 180,
-        symbolSize: 11,
+        symbolSize: TRADE_MARK_SIZE,
         itemStyle: { color: DOWN },
-        data: sells.map((t) => [t.date, +t.price]),
+        data: tradeMarks(sells, false),
+        clip: false,
         z: 10,
       },
     ],

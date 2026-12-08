@@ -527,9 +527,9 @@
       "mtimeMs": 1795346110580.0432
     },
     "src/researchChart.js": {
-      "sha": "3c26dc2ad4aba2f2b465828339b27d91e7311b325efb0841738ac05657847285",
-      "size": 10968,
-      "mtimeMs": 1795345815862.1104
+      "sha": "efab6dd731db3bdb555a98a9d8c2c7392546f19a0acbe6444d687931721eb466",
+      "size": 12316,
+      "mtimeMs": 1796735333458.2854
     },
     "src/strategies.jsx": {
       "sha": "44655fefdb8805a7cdcd53f82b954dbec1b97f668dc39ea6cb9d6bbbed4328ed",
@@ -547,9 +547,9 @@
       "mtimeMs": 1795352813715.7627
     },
     "src/trainingChart.js": {
-      "sha": "b44639cffe4d6765ed2cd9d9290aa53adc77ffc248a893b25f2f7c8a76dc1b16",
-      "size": 6360,
-      "mtimeMs": 1795348346063.6033
+      "sha": "0f36114d7ec12d47ebcc9014fbbd95f436ba82a502b42ba8038a0452bd26ce3d",
+      "size": 7884,
+      "mtimeMs": 1796734349505.64
     },
     "src/wyckoffGlossary.js": {
       "sha": "c8a1fe89c1089c6ee4795c072a713add28b0ab33a176efe5fd144a3838aa1ad2",
@@ -669,11 +669,11 @@
     "src/main.jsx": "b2f3cff97f85ca3ba14d70982221945923dd098c80b4492dde1ee4d76ceb6c94",
     "src/monitor.jsx": "e5acbab951b6af4778e90794a54049452af487e27265437577929af6d859bf41",
     "src/research.jsx": "5ce49100ecee7e6dbe097d0e1d9276530a041e684026f6a248668a440b4bd032",
-    "src/researchChart.js": "6720a1003a470d55598c7b5a1209918d6cf7b9d2c856b6a29bf91326269aad42",
+    "src/researchChart.js": "1c02d35e2803e368d8d7d3acc8f01db5e289b052af84389a995e8711807fa014",
     "src/strategies.jsx": "7e9ba8fb63d086782a42b7e1a1b9a5ed1014e723db16cc8007ca26156bbf04f8",
     "src/style.css": "b4f012a9240e182b5eaefdd50bf18cda45e776da1d1caeb242bbdf14bb1009e3",
     "src/training.jsx": "e601d499e52336d72286cd5d18698e63957ed8b628343062901f6fa9804cffdb",
-    "src/trainingChart.js": "77aa2eb00f978732cfc2c16ab2cc495fdf9c48524b227137481d9a07f9c8da6c",
+    "src/trainingChart.js": "ef161585f0c83a94492d38c59bf9bb8c7b32569f599584162c0c1f392ed5ebfc",
     "src/wyckoffGlossary.js": "9bebd6520ad79808949766120635ab8fb3b8b27510141204ade02f8b616666f8",
     "src/wyckoffParams.js": "f1cfd0f843b981610a6d655dbb70e4ebce9f66dc9be8a4d73180f03f67e8a294",
     "test-support/fixtures.js": "d1bc49cf6c3d8b141d1bd3a81fa0094a6d2d988bf50e6a1f388fc9911801b308",
@@ -795,5 +795,5 @@
     "test-support/fixtures.js": "indexed",
     "vite.config.js": "indexed"
   },
-  "updatedAt": "2026-12-08T12:24:05.227Z"
+  "updatedAt": "2026-12-08T13:10:05.312Z"
 }
