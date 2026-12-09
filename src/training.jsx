@@ -706,6 +706,23 @@ export function TrainingPage() {
       ),
     },
     { title: '初始资金', dataIndex: 'initialCash', width: 110, render: (v) => n2(v) },
+    {
+      title: '收益',
+      width: 128,
+      // 收益 = 现金 + 持仓 × 最后一根收盘价 − 初始资金；正负用涨跌色区分
+      render: (_, s) => {
+        const p = s.performance || {}
+        if (p.totalReturn == null) {
+          return <span style={{ color: 'var(--muted)', fontSize: 12 }}>收益 -</span>
+        }
+        return (
+          <div>
+            <div className={`perf ${cls(p.profit)}`}>{p.profit > 0 ? '+' : ''}{n2(p.profit)}</div>
+            <div className={`perf-sub ${cls(p.profit)}`}>{pct(p.totalReturn)}</div>
+          </div>
+        )
+      },
+    },
     { title: '仓位', dataIndex: 'positionPct', width: 76, render: (v) => pct(v) },
     {
       title: '进度',

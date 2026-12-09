@@ -13,6 +13,7 @@ import {
   visibleSlice,
   summarizeSession,
   clampPriceToBar,
+  performanceOf,
 } from './engine.js'
 
 test('qtyForBuy：按现金比例且向下取整到 100 份', () => {
@@ -296,4 +297,36 @@ test('多次按比例卖出可以清空持仓', () => {
   assert.equal(all.qty, 300)
   assert.equal(all.units, 0)
   assert.equal(all.avgCost, 0)
+})
+
+/* ---------------- 训练记录列表的收益概览 ---------------- */
+
+test('performanceOf：现金 + 持仓市值 − 初始资金', () => {
+  const p = performanceOf({ initialCash: 100000, cash: 70000, units: 10000, avgCost: 3, lastPrice: 3.5 })
+  // 70000 + 35000 = 105000 -> +5000，+5%
+  assert.equal(p.equity, 105000)
+  assert.equal(p.profit, 5000)
+  assert.ok(Math.abs(p.totalReturn - 0.05) < 1e-9)
+})
+
+test('performanceOf：亏损时收益为负', () => {
+  const p = performanceOf({ initialCash: 100000, cash: 100000, units: 0, avgCost: 0, lastPrice: 3 })
+  assert.equal(p.equity, 100000)
+  assert.equal(p.profit, 0, '空仓时收益为 0')
+  const loss = performanceOf({ initialCash: 100000, cash: 50000, units: 10000, avgCost: 4, lastPrice: 3 })
+  assert.equal(loss.equity, 80000)
+  assert.equal(loss.profit, -20000)
+  assert.ok(loss.totalReturn < 0)
+})
+
+test('performanceOf：旧记录没有 lastPrice 时返回 null，不编造 0', () => {
+  const p = performanceOf({ initialCash: 100000, cash: 100000, units: 0, avgCost: 0, lastPrice: null })
+  assert.deepEqual(p, { equity: null, profit: null, totalReturn: null })
+  // lastPrice 非法同样按缺失处理
+  assert.deepEqual(performanceOf({ initialCash: 100000, cash: 1, units: 0, lastPrice: 0 }), {
+    equity: null,
+    profit: null,
+    totalReturn: null,
+  })
+  assert.deepEqual(performanceOf(null), { equity: null, profit: null, totalReturn: null })
 })

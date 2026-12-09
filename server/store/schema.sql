@@ -210,6 +210,8 @@ CREATE TABLE IF NOT EXISTS training_sessions (
   cash REAL NOT NULL,
   units INTEGER NOT NULL DEFAULT 0,
   avg_cost REAL NOT NULL DEFAULT 0,
+  -- 最后一根已推进 bar 的收盘价。列表页要用它算收益，否则得给每条记录重新拉行情
+  last_price REAL,
   title TEXT,
   status TEXT NOT NULL DEFAULT 'active', -- active | finished
   created_at TEXT NOT NULL,

@@ -15,6 +15,7 @@ const COLUMNS = [
   ['strategy_state', 'state_json', 'TEXT'],
   ['training_trades', 'pnl', 'REAL'],
   ['training_trades', 'ratio', 'REAL'],
+  ['training_sessions', 'last_price', 'REAL'],
 ]
 
 function existingColumns(db, table) {

@@ -11,6 +11,7 @@ import {
   snapshotOf,
   summarizeSession,
   clampPriceToBar,
+  performanceOf,
 } from '../../shared/training/engine.js'
 
 /** 初始可见根数：给一点形态背景，否则第一根没得看 */
@@ -44,6 +45,8 @@ export async function createSession({ userName, symbol, symbolName, timeframe, s
     initialCash: cash,
     positionPct: pct,
     cursor,
+    // 记下最后一根已推进 bar 的收盘价，列表页据此算收益率
+    lastPrice: bars[cursor - 1]?.close ?? null,
     title: `${symbolName || symbol} · ${tf.label}`,
   })
   return {
@@ -139,6 +142,8 @@ function settleAtEnd(session, bars, cursor) {
     pnl: r.pnl ?? null,
     ratio: 1,
     note: 'auto_settle',
+    // 结算价就是当根收盘价
+    lastPrice: Number(last?.close) || null,
   })
   return { trade, pnl: r.pnl ?? null }
 }
@@ -166,7 +171,7 @@ export async function advance(sessionId, { userName, steps = 1 }) {
       session: done,
     }
   }
-  const advanced = repo.advanceTrainingCursor(session.id, to) || session
+  const advanced = repo.advanceTrainingCursor(session.id, to, { lastPrice: bars[to - 1]?.close ?? null }) || session
   const finished = to >= bars.length
   // 先结算再改状态：repositories 的写入顺序不影响结果，但结算必须用推进后的持仓
   const settled = finished ? settleAtEnd(advanced, bars, to) : null
@@ -250,6 +255,8 @@ export async function placeTrade(sessionId, { userName, side, qty = null, ratio 
     avgCost: result.avgCost,
     pnl: result.pnl ?? null,
     ratio: usedRatio,
+    // 列表页的收益用收盘价算，不能用成交价（成交价可能被右键光标位置夹过）
+    lastPrice: Number(last.close) || null,
   })
   const updated = repo.getTrainingSession(session.id)
   return {
@@ -290,8 +297,12 @@ export async function getSessionDetail(sessionId, { userName }) {
   }
 }
 
+/**
+ * 训练记录列表。每条带上收益概览，前端列表直接展示数值并按正负上色。
+ * 收益只用落库的 lastPrice 算，不为每条记录重新拉行情。
+ */
 export function listSessions(userName) {
-  return repo.listTrainingSessions(userName)
+  return repo.listTrainingSessions(userName).map((s) => ({ ...s, performance: performanceOf(s) }))
 }
 
 export function finishSession(sessionId, { userName, title }) {

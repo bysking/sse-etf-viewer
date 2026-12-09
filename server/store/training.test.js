@@ -193,3 +193,37 @@ test('insertTrainingTrade：记录本次比例 ratio', () => {
   const list = repo.listTrainingTrades(s.id)
   assert.deepEqual(list.map((t) => t.ratio), [0.2, 0.25])
 })
+
+test('last_price：建会话时写入，推进时更新，成交时同步', () => {
+  const s = repo.createTrainingSession({ userName: 'price_user', ...base, cursor: 5, lastPrice: 3.5 })
+  assert.equal(s.lastPrice, 3.5, '建会话就要带上最后一根收盘价')
+
+  // 推进时传入新价格
+  const advanced = repo.advanceTrainingCursor(s.id, 10, { lastPrice: 3.8 })
+  assert.equal(advanced.cursor, 10)
+  assert.equal(advanced.lastPrice, 3.8)
+
+  // 不传价格时不该把已有的价格清掉
+  const advanced2 = repo.advanceTrainingCursor(s.id, 12)
+  assert.equal(advanced2.lastPrice, 3.8, '缺省 lastPrice 时保留旧值')
+
+  // 成交时同步当根收盘价（成交价可能与收盘价不同）
+  repo.insertTrainingTrade({
+    sessionId: s.id,
+    barIndex: 12,
+    barTs: '2024-02-01',
+    side: 'buy',
+    qty: 100,
+    price: 3.62,
+    cash: 99638,
+    units: 100,
+    avgCost: 3.62,
+    lastPrice: 3.6,
+  })
+  assert.equal(repo.getTrainingSession(s.id).lastPrice, 3.6, '应写收盘价而不是成交价')
+})
+
+test('last_price：旧记录没有该值时为 null，不会变成 0', () => {
+  const s = repo.createTrainingSession({ userName: 'old_user', ...base })
+  assert.equal(s.lastPrice, null)
+})

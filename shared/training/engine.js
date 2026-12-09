@@ -151,9 +151,32 @@ export function clampPriceToBar(bar, price) {
   return round2(Math.min(hi, Math.max(lo, p)))
 }
 
+/**
+ * 训练记录列表用的收益概览。
+ * 只要知道「最后一根的收盘价」就能算，不必为了列表把每条记录的行情全拉一遍。
+ *
+ * @param {object} session 会话（含 cash / units / initialCash / lastPrice）
+ * @returns {{equity:number|null, profit:number|null, totalReturn:number|null}}
+ *   lastPrice 缺失（本次改动前的旧记录）时三项都是 null，前端显示「-」而不是编一个 0。
+ */
+export function performanceOf(session) {
+  const initial = Number(session?.initialCash)
+  const price = Number(session?.lastPrice)
+  if (!(initial > 0) || !Number.isFinite(price) || price <= 0) {
+    return { equity: null, profit: null, totalReturn: null }
+  }
+  const snap = snapshotOf({
+    cash: Number(session.cash) || 0,
+    units: Number(session.units) || 0,
+    avgCost: Number(session.avgCost) || 0,
+    initialCash: initial,
+    price,
+  })
+  return { equity: snap.equity, profit: round2(snap.equity - initial), totalReturn: snap.totalReturn }
+}
+
 /** 结束时的成绩单 */
-export function summarizeSession({ session, bars, trades = [] }) {
-  const last = bars[bars.length - 1]
+export function summarizeSession({ session, bars, trades = [] }) {  const last = bars[bars.length - 1]
   const snap = snapshotOf({
     cash: session.cash,
     units: session.units,

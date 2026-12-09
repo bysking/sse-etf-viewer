@@ -613,6 +613,8 @@ const mapTrainingSession = (row) =>
         cash: row.cash,
         units: row.units,
         avgCost: row.avg_cost,
+        // 最后一根已推进 bar 的收盘价；旧的记录没有这个值（null），前端显示「-」
+        lastPrice: row.last_price ?? null,
         title: row.title,
         status: row.status,
         createdAt: row.created_at,
@@ -658,6 +660,7 @@ export function createTrainingSession({
   initialCash,
   positionPct,
   cursor = 0,
+  lastPrice = null,
   title = null,
 }) {
   if (!TRAINING_TIMEFRAMES.includes(timeframe)) throw new Error(`不支持的周期：${timeframe}`)
@@ -668,8 +671,8 @@ export function createTrainingSession({
   db.prepare(
     `INSERT INTO training_sessions
      (id, user_name, symbol, symbol_name, timeframe, start_date, actual_start, initial_cash,
-      position_pct, cursor, cash, units, avg_cost, title, status, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 'active', ?, ?)`,
+      position_pct, cursor, cash, units, avg_cost, last_price, title, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, 'active', ?, ?)`,
   ).run(
     id,
     user,
@@ -682,6 +685,7 @@ export function createTrainingSession({
     Number(positionPct),
     Math.max(0, Math.trunc(cursor)),
     Number(initialCash),
+    lastPrice == null ? null : Number(lastPrice),
     title,
     ts,
     ts,
@@ -705,13 +709,20 @@ export function listTrainingSessions(userName, { limit = 100 } = {}) {
     .map(mapTrainingSession)
 }
 
-/** 推进游标 */
-export function advanceTrainingCursor(id, cursor) {
+/** 推进游标；lastPrice 是新的最后一根 bar 的收盘价，供列表页算收益 */
+export function advanceTrainingCursor(id, cursor, { lastPrice = null } = {}) {
   const cur = getTrainingSession(id)
   if (!cur) return null
-  getDb()
-    .prepare('UPDATE training_sessions SET cursor = ?, updated_at = ? WHERE id = ?')
-    .run(Math.max(0, Math.trunc(cursor)), now(), id)
+  const price = lastPrice == null ? null : Number(lastPrice)
+  if (price == null) {
+    getDb()
+      .prepare('UPDATE training_sessions SET cursor = ?, updated_at = ? WHERE id = ?')
+      .run(Math.max(0, Math.trunc(cursor)), now(), id)
+  } else {
+    getDb()
+      .prepare('UPDATE training_sessions SET cursor = ?, last_price = ?, updated_at = ? WHERE id = ?')
+      .run(Math.max(0, Math.trunc(cursor)), price, now(), id)
+  }
   return getTrainingSession(id)
 }
 
@@ -729,6 +740,7 @@ export function insertTrainingTrade({
   pnl = null,
   ratio = null,
   note = null,
+  lastPrice = null,
 }) {
   const db = getDb()
   const session = getTrainingSession(sessionId)
@@ -744,9 +756,17 @@ export function insertTrainingTrade({
      (id, session_id, seq, bar_index, bar_ts, side, qty, price, cash_after, units_after, avg_cost_after, pnl, ratio, note, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(id, sessionId, seq, barIndex, barTs, side, qty, price, cash, units, avgCost, pnl, ratio, note, ts)
-  db.prepare(
-    'UPDATE training_sessions SET cash = ?, units = ?, avg_cost = ?, updated_at = ? WHERE id = ?',
-  ).run(cash, units, avgCost, ts, sessionId)
+  // 同步账户；顺手记下当根收盘价，列表页靠它算收益（成交价可能被光标位置夹过，不能用它）
+  const lp = lastPrice == null ? null : Number(lastPrice)
+  if (lp == null) {
+    db.prepare(
+      'UPDATE training_sessions SET cash = ?, units = ?, avg_cost = ?, updated_at = ? WHERE id = ?',
+    ).run(cash, units, avgCost, ts, sessionId)
+  } else {
+    db.prepare(
+      'UPDATE training_sessions SET cash = ?, units = ?, avg_cost = ?, last_price = ?, updated_at = ? WHERE id = ?',
+    ).run(cash, units, avgCost, lp, ts, sessionId)
+  }
   return mapTrainingTrade(db.prepare('SELECT * FROM training_trades WHERE id = ?').get(id))
 }
 
