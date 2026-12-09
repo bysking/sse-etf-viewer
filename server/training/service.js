@@ -4,7 +4,14 @@
 // 性能约定：推进接口只返回「新增的那几根」，不返回全量序列（5 分钟线有 12000 根）。
 import * as repo from '../store/repositories.js'
 import { getBars, timeframeOf, listTimeframes, coverageHintOf } from '../data/intraday.js'
-import { applyBuy, applySell, snapshotOf, summarizeSession, clampPriceToBar } from '../../shared/training/engine.js'
+import {
+  applyBuy,
+  applySell,
+  settleOnLastBar,
+  snapshotOf,
+  summarizeSession,
+  clampPriceToBar,
+} from '../../shared/training/engine.js'
 
 /** 初始可见根数：给一点形态背景，否则第一根没得看 */
 export const INITIAL_VISIBLE_BARS = 30
@@ -106,8 +113,39 @@ export async function getVisibleBars(sessionId, { userName, from = 0, to = null 
 }
 
 /**
+ * 到达最后一根时自动结算：按最后一根收盘价清空持仓并结束会话。
+ * 未平仓位在最后一根之后再没有成交价，留着会让成绩单把浮盈当成已实现。
+ * @returns {{trade:object, pnl:number}|null} null 表示本来就空仓，无需成交
+ */
+function settleAtEnd(session, bars, cursor) {
+  const last = bars[Math.max(0, cursor - 1)]
+  const r = settleOnLastBar({
+    cash: session.cash,
+    units: session.units,
+    avgCost: session.avgCost,
+    price: last?.close,
+  })
+  if (!r || r.error) return null
+  const trade = repo.insertTrainingTrade({
+    sessionId: session.id,
+    barIndex: Math.max(0, cursor - 1),
+    barTs: last.ts,
+    side: 'sell',
+    qty: r.qty,
+    price: r.price,
+    cash: r.cash,
+    units: r.units,
+    avgCost: r.avgCost,
+    pnl: r.pnl ?? null,
+    ratio: 1,
+    note: 'auto_settle',
+  })
+  return { trade, pnl: r.pnl ?? null }
+}
+
+/**
  * 推进：把游标前移 steps 根，落库，并只返回新增的 bars。
- * 到达末尾时自动把会话标记为 finished。
+ * 到达末尾时自动按最后一根收盘价清仓，并把会话标记为 finished。
  */
 export async function advance(sessionId, { userName, steps = 1 }) {
   const { session, bars } = await loadContext(sessionId, { userName })
@@ -115,25 +153,33 @@ export async function advance(sessionId, { userName, steps = 1 }) {
   const from = session.cursor
   const to = Math.min(bars.length, from + n)
   if (to <= from) {
+    // 已经在末尾：补做一次结算，兼容本次改动之前就停在最后一根、还留着持仓的旧会话
+    const settled = settleAtEnd(session, bars, from)
+    const done = settled ? repo.finishTrainingSession(session.id, { status: 'finished' }) : session
     return {
       added: [],
       cursor: from,
       totalBars: bars.length,
       finished: true,
-      snapshot: snapshotFor(session, bars, from),
-      session,
+      settled,
+      snapshot: snapshotFor(done, bars, from),
+      session: done,
     }
   }
-  const updated = repo.advanceTrainingCursor(session.id, to) || session
+  const advanced = repo.advanceTrainingCursor(session.id, to) || session
   const finished = to >= bars.length
-  if (finished && updated.status !== 'finished') repo.finishTrainingSession(session.id, { status: 'finished' })
+  // 先结算再改状态：repositories 的写入顺序不影响结果，但结算必须用推进后的持仓
+  const settled = finished ? settleAtEnd(advanced, bars, to) : null
+  if (finished && advanced.status !== 'finished') repo.finishTrainingSession(session.id, { status: 'finished' })
+  const updated = repo.getTrainingSession(session.id)
   return {
     added: bars.slice(from, to),
     cursor: to,
     totalBars: bars.length,
     finished,
+    settled,
     snapshot: snapshotFor(updated, bars, to),
-    session: repo.getTrainingSession(session.id),
+    session: updated,
   }
 }
 
@@ -159,6 +205,8 @@ export async function placeTrade(sessionId, { userName, side, qty = null, ratio 
   }
   const { session, bars } = await loadContext(sessionId, { userName })
   if (session.cursor <= 0) throw fail('先按方向键 → 推进 K 线，才有可成交的价格')
+  // 到最后一根时已自动清仓并结束，再下单会留下无法了结的仓位
+  if (session.cursor >= bars.length) throw fail('已到最后一根 K 线，本次训练已结束，不能再下单')
   const last = bars[session.cursor - 1]
   // 指定价格时夹到当根的最高/最低之间：鼠标可以点在影线外的空白处，那里没有成交价
   const tradePrice = price == null ? Number(last.close) : clampPriceToBar(last, price)

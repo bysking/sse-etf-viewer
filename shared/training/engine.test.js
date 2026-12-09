@@ -8,6 +8,7 @@ import {
   qtyForSell,
   applyBuy,
   applySell,
+  settleOnLastBar,
   snapshotOf,
   visibleSlice,
   summarizeSession,
@@ -252,6 +253,30 @@ test('applySell 优先级：qty > positionPct > 清空', () => {
   // 都没有就清空
   const byAll = applySell({ cash: 0, units: 1000, avgCost: 10, price: 10 })
   assert.equal(byAll.qty, 1000)
+})
+
+/* ---------------- 到最后一根自动结算 ---------------- */
+
+test('settleOnLastBar：按最后一根收盘价清空全部持仓并算已实现盈亏', () => {
+  const r = settleOnLastBar({ cash: 20000, units: 3000, avgCost: 10, price: 12 })
+  assert.equal(r.qty, 3000)
+  assert.equal(r.price, 12)
+  assert.equal(r.units, 0)
+  assert.equal(r.avgCost, 0)
+  assert.equal(r.cash, 56000)
+  assert.equal(r.pnl, 6000)
+})
+
+test('settleOnLastBar：空仓或没有有效价格时不成交', () => {
+  assert.equal(settleOnLastBar({ cash: 100000, units: 0, avgCost: 0, price: 12 }), null)
+  assert.equal(settleOnLastBar({ cash: 100000, units: 100, avgCost: 10, price: null }), null)
+  assert.equal(settleOnLastBar({ cash: 100000, units: 100, avgCost: 10, price: 0 }), null)
+})
+
+test('settleOnLastBar：亏损时也照价平仓，不做任何保护', () => {
+  const r = settleOnLastBar({ cash: 0, units: 1000, avgCost: 10, price: 8 })
+  assert.equal(r.units, 0)
+  assert.equal(r.pnl, -2000)
 })
 
 test('多次按比例卖出可以清空持仓', () => {

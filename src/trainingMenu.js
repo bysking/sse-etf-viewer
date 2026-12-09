@@ -4,6 +4,8 @@ import { clampPriceToBar, qtyForBuy, qtyForSell } from '../shared/training/engin
 
 /** 只允许对最后一根已推进的 K 线成交，否则会出现「按历史低点买入、按当前价估值」的虚增收益 */
 export const LATEST_ONLY_REASON = '只能对最后一根已推进的 K 线成交'
+/** 到达最后一根即自动清仓并结束，之后不允许再下单 */
+export const FINISHED_REASON = '已到最后一根 K 线，本次训练已结束'
 
 /**
  * 右键菜单里的快捷比例。
@@ -70,11 +72,13 @@ export function buildTradeMenuItems({ bar, price, isLatest, finished, cash, unit
   const noCash = !(Number(cash) > 0)
   const noUnits = !(Number(units) > 0)
   const notLatest = !isLatest
+  // 已到最后一根时服务端已自动清仓并结束会话，再下单必然被拒，这里直接置灰
+  const ended = Boolean(finished)
   const priceText = Number.isFinite(Number(price)) ? Number(price).toFixed(2) : '-'
   const cashNum = Number(cash) || 0
   const unitsNum = Number(units) || 0
 
-  const blockReason = (base) => (notLatest ? LATEST_ONLY_REASON : base)
+  const blockReason = (base) => (ended ? FINISHED_REASON : notLatest ? LATEST_ONLY_REASON : base)
 
   // 买入档位：hint 按本次现金比例算出的大致份额；买不起一手时明确说明
   const buyItems = QUICK_RATIOS.map((q) => {
@@ -91,7 +95,7 @@ export function buildTradeMenuItems({ bar, price, isLatest, finished, cash, unit
       short: q.label,
       hint,
       ratio: q.ratio,
-      disabled: notLatest || noCash,
+      disabled: ended || notLatest || noCash,
       reason: blockReason(noCash ? '没有可用现金' : '现金不足 1 手'),
     }
   })
@@ -107,7 +111,7 @@ export function buildTradeMenuItems({ bar, price, isLatest, finished, cash, unit
       short: q.label,
       hint,
       ratio: q.ratio,
-      disabled: notLatest || noUnits,
+      disabled: ended || notLatest || noUnits,
       reason: blockReason('当前没有持仓'),
     }
   })

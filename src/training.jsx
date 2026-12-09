@@ -346,6 +346,8 @@ export function TrainingPage() {
           const r = await postApi(`/api/training/sessions/${sid}/advance`, { user, steps })
           if (sessionRef.current?.id !== sid) return
           if (r.added?.length) setBars((prev) => prev.concat(r.added))
+          // 到最后一根时服务端按收盘价自动清仓，这笔成交要并进成交列表
+          if (r.settled?.trade) setTrades((prev) => prev.concat([r.settled.trade]))
           setSnapshot(r.snapshot)
           setTotalBars(r.totalBars)
           setFinished(Boolean(r.finished))
@@ -353,7 +355,13 @@ export function TrainingPage() {
           setSession((s) => (s ? { ...s, cursor: r.cursor, status: r.session?.status ?? s.status } : s))
           if (r.finished) {
             pendingRef.current = 0
-            msgApi.info('已到最后一根 K 线，本次训练结束')
+            if (r.settled?.trade) {
+              msgApi.info(
+                `已到最后一根 K 线，按收盘价 ${n2(r.settled.trade.price)} 卖出 ${r.settled.trade.qty} 份，本次训练结束`,
+              )
+            } else {
+              msgApi.info('已到最后一根 K 线，本次训练结束')
+            }
           }
         } catch (e) {
           msgApi.error(e.message)
@@ -410,6 +418,11 @@ export function TrainingPage() {
    */
   const trade = async (side, ratio = null, price = null) => {
     if (!session?.id) return
+    // 到最后一根后服务端已自动清仓并结束，这里先挡住，避免白发一次必然 400 的请求
+    if (finishedRef.current) {
+      msgApi.warning('已到最后一根 K 线，本次训练已结束')
+      return
+    }
     try {
       const r = await postApi(`/api/training/sessions/${session.id}/trades`, {
         user,
@@ -642,8 +655,17 @@ export function TrainingPage() {
     {
       title: '方向',
       dataIndex: 'side',
-      width: 70,
-      render: (s) => (s === 'buy' ? <Tag color="red">买入</Tag> : <Tag color="green">卖出</Tag>),
+      width: 96,
+      render: (s, r) => (
+        <Space size={4}>
+          {s === 'buy' ? <Tag color="red">买入</Tag> : <Tag color="green">卖出</Tag>}
+          {r.note === 'auto_settle' && (
+            <Tooltip title="推进到最后一根时按该根收盘价自动清仓">
+              <Tag color="blue">收盘结算</Tag>
+            </Tooltip>
+          )}
+        </Space>
+      ),
     },
     {
       title: '比例',
@@ -870,12 +892,14 @@ export function TrainingPage() {
                 <RatioButtons
                   side="buy"
                   positionPct={session.positionPct}
-                  disabled={!session || (snapshot?.cash || 0) <= 0}
+                  disabled={!session || finished || (snapshot?.cash || 0) <= 0}
+                  disableReason={finished ? '已到最后一根 K 线，本次训练已结束' : '没有可用现金'}
                   onExec={(ratio) => trade('buy', ratio)}
                 />
                 <RatioButtons
                   side="sell"
-                  disabled={!session || !snapshot?.units}
+                  disabled={!session || finished || !snapshot?.units}
+                  disableReason={finished ? '已到最后一根 K 线，本次训练已结束' : '当前没有持仓'}
                   onExec={(ratio) => trade('sell', ratio)}
                 />
                 <span className="sp" />
@@ -945,7 +969,7 @@ export function TrainingPage() {
                 showIcon
                 style={{ marginTop: 10 }}
                 message={`推进：按键盘方向键 →；按一下前进一根，按住超过 ${LONG_PRESS_MS}ms 自动连发，松开即停。下单：把鼠标移到 K 线上点右键，菜单里按「鼠标位置的价格」买入/卖出。`}
-                description="鼠标右键的成交价取光标所在的价格（超出当根最高/最低时会收回到影线端点），且只能对最后一根已推进的 K 线成交——否则会出现按历史低点买入、按当前价估值的虚增收益。为防止偷看未来，未推进的 K 线不会下发到浏览器。"
+                description="鼠标右键的成交价取光标所在的价格（超出当根最高/最低时会收回到影线端点），且只能对最后一根已推进的 K 线成交——否则会出现按历史低点买入、按当前价估值的虚增收益。为防止偷看未来，未推进的 K 线不会下发到浏览器。推进到最后一根时会按该根收盘价自动清空全部持仓并结束训练，之后不能再下单。"
               />
             </section>
 

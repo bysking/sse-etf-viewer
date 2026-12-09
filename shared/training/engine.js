@@ -97,6 +97,20 @@ export function applySell({ cash, units, avgCost, price, qty = null, positionPct
   }
 }
 
+/**
+ * 走到最后一根 K 线时的结算规则：按最后一根收盘价清空全部持仓。
+ *
+ * 为什么必须结算：那根之后没有任何行情，未平的仓位再也拿不到成交价，
+ * 成绩单会把浮盈当成已实现，也无法再产生卖出了结。
+ * 返回 null 表示无需成交（已空仓 / 没有有效价格）。
+ */
+export function settleOnLastBar({ cash, units, avgCost, price }) {
+  if (!(Math.trunc(Number(units)) > 0)) return null
+  const p = Number(price)
+  if (!(p > 0)) return null
+  return applySell({ cash, units, avgCost, price: p })
+}
+
 /** 账户快照：净值、浮动盈亏、收益率、仓位占比 */
 export function snapshotOf({ cash, units, avgCost, initialCash, price }) {
   const p = Number(price) || 0

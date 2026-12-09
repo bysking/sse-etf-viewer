@@ -5,6 +5,7 @@ import {
   buildTradeMenuItems,
   priceAdjusted,
   LATEST_ONLY_REASON,
+  FINISHED_REASON,
   QUICK_RATIOS,
 } from './trainingMenu.js'
 import { clampPriceToBar } from '../shared/training/engine.js'
@@ -192,4 +193,19 @@ test('buildTradeMenuItems：训练已结束时「前进一根」置灰', () => {
   const advance = items.find((i) => i.kind === 'advance')
   assert.equal(advance.disabled, true)
   assert.match(advance.reason, /最后一根/)
+})
+
+test('buildTradeMenuItems：已到最后一根后买卖全部置灰，原因指向训练结束', () => {
+  const items = buildTradeMenuItems({
+    bar: bars[1],
+    price: 10.5,
+    isLatest: true,
+    finished: true,
+    cash: 50000,
+    units: 1000,
+  })
+  for (const it of items.filter((i) => i.kind === 'buy' || i.kind === 'sell')) {
+    assert.equal(it.disabled, true, `${it.key} 应禁用`)
+    assert.equal(it.reason, FINISHED_REASON)
+  }
 })
